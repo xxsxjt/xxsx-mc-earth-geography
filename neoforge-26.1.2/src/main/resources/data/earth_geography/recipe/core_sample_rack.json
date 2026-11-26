@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "SGS",
+    "WWW"
+  ],
+  "key": {
+    "W": "#minecraft:planks",
+    "S": "minecraft:stick",
+    "G": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "earth_geography:core_sample_rack",
+    "count": 1
+  }
+}

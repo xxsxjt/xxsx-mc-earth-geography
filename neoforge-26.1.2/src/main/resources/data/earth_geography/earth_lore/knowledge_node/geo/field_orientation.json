@@ -1,0 +1,36 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 1,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_on_minecraft:geo/geology_basics"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "item": "earth_geography:surveyor_sextant"
+    },
+    {
+      "item": "earth_geography:survey_beacon"
+    },
+    {
+      "block": "earth_geography:survey_beacon"
+    },
+    {
+      "item": "earth_geography:field_barograph_paper"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 15,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.field_orientation",
+  "desc_key": "lore.earth_geography.geo.field_orientation.desc",
+  "icon": "earth_geography:surveyor_sextant"
+}

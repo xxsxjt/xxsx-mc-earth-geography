@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    " I ",
+    " P "
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:iron_shovel"
+  },
+  "result": {
+    "id": "earth_geography:soil_auger",
+    "count": 1
+  }
+}

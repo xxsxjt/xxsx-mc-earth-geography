@@ -1,0 +1,46 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 4,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/core_drilling"
+    },
+    {
+      "all": "earth_geography:geo/soil_pedology"
+    },
+    {
+      "all": "earth_geography:geo/climatology_and_humidity"
+    }
+  ],
+  "item_requires": [
+    {
+      "cond": "xp_level>=12"
+    }
+  ],
+  "unlocks": [
+    {
+      "item": "earth_geography:survey_table"
+    },
+    {
+      "block": "earth_geography:survey_table"
+    },
+    {
+      "item": "earth_geography:geological_report"
+    },
+    {
+      "item": "earth_geography:climate_atlas_scroll"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 90,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.regional_cartography",
+  "desc_key": "lore.earth_geography.geo.regional_cartography.desc",
+  "icon": "earth_geography:survey_table"
+}

@@ -1,0 +1,31 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 5,
+  "gate": "cap",
+  "requires": [
+    {
+      "all": "earth_geography:geo/regional_cartography"
+    }
+  ],
+  "item_requires": [
+    {
+      "cond": "xp_level>=20"
+    }
+  ],
+  "unlocks": [
+    {
+      "capstone": "earth_lore:geo"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 130,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.physical_geography_synthesis",
+  "desc_key": "lore.earth_geography.geo.physical_geography_synthesis.desc",
+  "icon": "earth_geography:climate_atlas_scroll"
+}

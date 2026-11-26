@@ -1,0 +1,30 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 2,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/field_orientation"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "item": "earth_geography:geological_compass"
+    },
+    {
+      "item": "earth_geography:mineral_specimen_case"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 30,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.geomagnetic_prospecting",
+  "desc_key": "lore.earth_geography.geo.geomagnetic_prospecting.desc",
+  "icon": "earth_geography:geological_compass"
+}

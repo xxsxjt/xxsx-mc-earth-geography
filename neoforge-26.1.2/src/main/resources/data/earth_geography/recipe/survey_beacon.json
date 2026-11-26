@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    " R ",
+    " S "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone_torch",
+    "S": "#minecraft:wooden_fences"
+  },
+  "result": {
+    "id": "earth_geography:survey_beacon",
+    "count": 2
+  }
+}
