@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CMC",
+    " I "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "M": "minecraft:compass",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "earth_geography:geological_compass",
+    "count": 1
+  }
+}

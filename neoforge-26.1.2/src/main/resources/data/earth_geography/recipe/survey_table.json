@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MPM",
+    "WWW",
+    "W W"
+  ],
+  "key": {
+    "M": "earth_geography:field_barograph_paper",
+    "P": "minecraft:compass",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "earth_geography:survey_table",
+    "count": 1
+  }
+}

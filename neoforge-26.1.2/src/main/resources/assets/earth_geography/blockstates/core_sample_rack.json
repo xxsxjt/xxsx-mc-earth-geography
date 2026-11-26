@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "earth_geography:block/core_sample_rack"
+    },
+    "facing=east": {
+      "model": "earth_geography:block/core_sample_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "earth_geography:block/core_sample_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "earth_geography:block/core_sample_rack",
+      "y": 270
+    }
+  }
+}

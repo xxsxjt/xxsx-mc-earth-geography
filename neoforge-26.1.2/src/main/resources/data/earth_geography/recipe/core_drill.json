@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    " I ",
+    " D "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "D": "minecraft:iron_pickaxe"
+  },
+  "result": {
+    "id": "earth_geography:core_drill",
+    "count": 1
+  }
+}

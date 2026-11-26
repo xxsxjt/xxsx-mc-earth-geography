@@ -1,0 +1,30 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 2,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/field_orientation"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "item": "earth_geography:soil_auger"
+    },
+    {
+      "item": "earth_geography:soil_sample"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 25,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.soil_pedology",
+  "desc_key": "lore.earth_geography.geo.soil_pedology.desc",
+  "icon": "earth_geography:soil_auger"
+}

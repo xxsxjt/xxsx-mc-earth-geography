@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "PBP",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "P": "#minecraft:planks",
+    "B": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "earth_geography:mineral_specimen_case",
+    "count": 1
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 3,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/barometry_and_altitude"
+    }
+  ],
+  "item_requires": [
+    {
+      "cond": "xp_level>=5"
+    }
+  ],
+  "unlocks": [
+    {
+      "item": "earth_geography:hygrometer_thermometer"
+    },
+    {
+      "item": "earth_geography:weather_station"
+    },
+    {
+      "block": "earth_geography:weather_station"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 60,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.climatology_and_humidity",
+  "desc_key": "lore.earth_geography.geo.climatology_and_humidity.desc",
+  "icon": "earth_geography:hygrometer_thermometer"
+}

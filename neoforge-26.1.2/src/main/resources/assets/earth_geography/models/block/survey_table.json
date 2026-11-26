@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "earth_geography:block/survey_table_top",
+    "up": "earth_geography:block/survey_table_top",
+    "down": "earth_geography:block/core_sample_rack_side",
+    "north": "earth_geography:block/survey_table_side",
+    "south": "earth_geography:block/survey_table_side",
+    "east": "earth_geography:block/survey_table_side",
+    "west": "earth_geography:block/survey_table_side"
+  }
+}

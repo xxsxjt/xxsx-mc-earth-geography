@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "earth_geography:block/core_sample_rack_side",
+    "front": "earth_geography:block/core_sample_rack_front",
+    "side": "earth_geography:block/core_sample_rack_side"
+  }
+}

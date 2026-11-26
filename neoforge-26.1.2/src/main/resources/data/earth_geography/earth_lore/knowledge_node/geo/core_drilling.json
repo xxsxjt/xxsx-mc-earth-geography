@@ -1,0 +1,40 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 3,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/geomagnetic_prospecting"
+    }
+  ],
+  "item_requires": [
+    {
+      "cond": "xp_level>=5"
+    }
+  ],
+  "unlocks": [
+    {
+      "item": "earth_geography:core_drill"
+    },
+    {
+      "item": "earth_geography:core_sample"
+    },
+    {
+      "item": "earth_geography:core_sample_rack"
+    },
+    {
+      "block": "earth_geography:core_sample_rack"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 60,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.core_drilling",
+  "desc_key": "lore.earth_geography.geo.core_drilling.desc",
+  "icon": "earth_geography:core_drill"
+}
