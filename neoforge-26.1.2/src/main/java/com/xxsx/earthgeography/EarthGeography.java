@@ -47,6 +47,12 @@ public final class EarthGeography {
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, MODID);
+
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.xxsx.earthgeography.worldgen.CompositeLodeFeature> COMPOSITE_LODE_FEATURE =
+            FEATURES.register("composite_lode", () -> new com.xxsx.earthgeography.worldgen.CompositeLodeFeature(
+                    net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
 
     private static final List<ItemLike> TAB_ITEMS = new ArrayList<>();
 
@@ -66,7 +72,12 @@ public final class EarthGeography {
                     .persistent(GeoComponents.SurveyReportData.CODEC)
                     .networkSynchronized(GeoComponents.SurveyReportData.STREAM_CODEC));
 
-    // ---- Blocks (4) ----
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GeoComponents.SeismicProfileData>> SEISMIC_PROFILE_DATA =
+            COMPONENTS.registerComponentType("seismic_profile_data", b -> b
+                    .persistent(GeoComponents.SeismicProfileData.CODEC)
+                    .networkSynchronized(GeoComponents.SeismicProfileData.STREAM_CODEC));
+
+    // ---- Blocks (5) ----
     public static final DeferredBlock<GeoBlocks.SurveyTableBlock> SURVEY_TABLE =
             regBlock("survey_table", GeoBlocks.SurveyTableBlock::new,
                     p -> p.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
@@ -83,7 +94,11 @@ public final class EarthGeography {
             regBlock("core_sample_rack", GeoBlocks.CoreSampleRackBlock::new,
                     p -> p.mapColor(MapColor.WOOD).strength(2.2F).sound(SoundType.WOOD));
 
-    // ---- BlockEntities (4) ----
+    public static final DeferredBlock<GeoBlocks.OutcropMarkerCairnBlock> OUTCROP_MARKER_CAIRN =
+            regBlock("outcrop_marker_cairn", GeoBlocks.OutcropMarkerCairnBlock::new,
+                    p -> p.mapColor(MapColor.STONE).strength(2.0F).sound(SoundType.STONE).noOcclusion());
+
+    // ---- BlockEntities (5) ----
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeoBlockEntities.SurveyTableBlockEntity>> SURVEY_TABLE_BE =
             BLOCK_ENTITY_TYPES.register("survey_table", () -> new BlockEntityType<>(
                     GeoBlockEntities.SurveyTableBlockEntity::new, SURVEY_TABLE.get()));
@@ -100,11 +115,15 @@ public final class EarthGeography {
             BLOCK_ENTITY_TYPES.register("core_sample_rack", () -> new BlockEntityType<>(
                     GeoBlockEntities.CoreSampleRackBlockEntity::new, CORE_SAMPLE_RACK.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeoBlockEntities.OutcropMarkerCairnBlockEntity>> OUTCROP_MARKER_CAIRN_BE =
+            BLOCK_ENTITY_TYPES.register("outcrop_marker_cairn", () -> new BlockEntityType<>(
+                    GeoBlockEntities.OutcropMarkerCairnBlockEntity::new, OUTCROP_MARKER_CAIRN.get()));
+
     // ---- Menus (1) ----
     public static final DeferredHolder<MenuType<?>, MenuType<GeoMenus.SurveyTableMenu>> SURVEY_TABLE_MENU =
             MENUS.register("survey_table", () -> IMenuTypeExtension.create(GeoMenus.SurveyTableMenu::createClient));
 
-    // ---- Items (12) ----
+    // ---- Items (15) ----
     public static final DeferredItem<GeoItems.BarometerAltimeterItem> BAROMETER_ALTIMETER =
             regItem("barometer_altimeter", GeoItems.BarometerAltimeterItem::new, p -> p.stacksTo(1));
 
@@ -145,6 +164,17 @@ public final class EarthGeography {
     public static final DeferredItem<GeoItems.MineralSpecimenCaseItem> MINERAL_SPECIMEN_CASE =
             regItem("mineral_specimen_case", GeoItems.MineralSpecimenCaseItem::new, p -> p.stacksTo(1));
 
+    public static final DeferredItem<GeoItems.SeismicThumperItem> SEISMIC_THUMPER =
+            regItem("seismic_thumper", GeoItems.SeismicThumperItem::new, p -> p.stacksTo(1).durability(96));
+
+    public static final DeferredItem<GeoItems.SeismicProfileStripItem> SEISMIC_PROFILE_STRIP =
+            regItem("seismic_profile_strip", GeoItems.SeismicProfileStripItem::new,
+                    p -> p.stacksTo(16).component(SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY));
+
+    public static final DeferredItem<GeoItems.MineralProspectMapItem> MINERAL_PROSPECT_MAP =
+            regItem("mineral_prospect_map", GeoItems.MineralProspectMapItem::new,
+                    p -> p.stacksTo(1).component(SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY));
+
     // ---- Creative Tab ----
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("earth_geography",
             () -> CreativeModeTab.builder()
@@ -164,11 +194,12 @@ public final class EarthGeography {
         BLOCK_ENTITY_TYPES.register(modBus);
         MENUS.register(modBus);
         TABS.register(modBus);
+        FEATURES.register(modBus);
         GeoRuntimeSelfTest.registerIfEnabled();
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             EarthGeographyClient.register(modBus);
         }
-        LOGGER.info("[earth_geography] loaded v0.1.0 (12 items, 4 blocks, 8 lore nodes, EarthGeographyApi v1)");
+        LOGGER.info("[earth_geography] loaded v0.2.0 (15 items, 5 blocks, 12 lore nodes, CompositeLodeFeature, EarthGeographyApi v2)");
     }
 
     public static Identifier id(String path) {

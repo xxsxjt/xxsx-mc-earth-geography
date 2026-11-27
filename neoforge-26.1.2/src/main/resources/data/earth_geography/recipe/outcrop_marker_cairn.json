@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    " S ",
+    "SSS"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "S": "#minecraft:stone_crafting_materials"
+  },
+  "result": {
+    "id": "earth_geography:outcrop_marker_cairn",
+    "count": 2
+  }
+}

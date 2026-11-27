@@ -1,0 +1,34 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 3,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/geomagnetic_prospecting"
+    }
+  ],
+  "item_requires": [
+    {
+      "cond": "xp_level>=6"
+    }
+  ],
+  "unlocks": [
+    {
+      "item": "earth_geography:seismic_thumper"
+    },
+    {
+      "item": "earth_geography:seismic_profile_strip"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 65,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.seismic_prospecting",
+  "desc_key": "lore.earth_geography.geo.seismic_prospecting.desc",
+  "icon": "earth_geography:seismic_thumper"
+}

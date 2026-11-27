@@ -33,10 +33,10 @@ class EarthGeographyLoreAndAssetsTest {
                     || ("earth_geography".equals(owner) && "earth_on_minecraft".equals(other));
 
     @Test
-    void allEightGeographyLoreNodesValidateAndAreReachable() throws IOException {
+    void allTwelveGeographyLoreNodesValidateAndAreReachable() throws IOException {
         Path root = Path.of("src/main/resources/data/earth_geography/earth_lore/knowledge_node");
         List<NodeDef> geoNodes = loadNodes(root, "earth_geography");
-        assertEquals(8, geoNodes.size(), "Expected 8 earth_geography lore nodes");
+        assertEquals(12, geoNodes.size(), "Expected 12 earth_geography lore nodes");
 
         // Include anchor root node from earth_on_minecraft so GraphValidator verifies full reachability
         List<NodeDef> combined = new ArrayList<>();
@@ -55,7 +55,7 @@ class EarthGeographyLoreAndAssetsTest {
     }
 
     @Test
-    void allItemsBlocksTexturesLangAndLootTablesExist() throws IOException {
+    void allItemsBlocksWorldgenTexturesLangAndLootTablesExist() throws IOException {
         Path assets = Path.of("src/main/resources/assets/earth_geography");
         Path data = Path.of("src/main/resources/data/earth_geography");
 
@@ -66,7 +66,8 @@ class EarthGeographyLoreAndAssetsTest {
         List<String> items = List.of(
                 "barometer_altimeter", "hygrometer_thermometer", "surveyor_sextant", "geological_compass",
                 "core_drill", "soil_auger", "core_sample", "soil_sample",
-                "geological_report", "climate_atlas_scroll", "field_barograph_paper", "mineral_specimen_case"
+                "geological_report", "climate_atlas_scroll", "field_barograph_paper", "mineral_specimen_case",
+                "seismic_thumper", "seismic_profile_strip", "mineral_prospect_map"
         );
         for (String item : items) {
             assertTrue(Files.exists(assets.resolve("items/" + item + ".json")), "Missing item def: " + item);
@@ -75,7 +76,7 @@ class EarthGeographyLoreAndAssetsTest {
             assertTrue(zh.has("item.earth_geography." + item), "Missing zh_cn for item: " + item);
         }
 
-        List<String> blocks = List.of("survey_table", "weather_station", "survey_beacon", "core_sample_rack");
+        List<String> blocks = List.of("survey_table", "weather_station", "survey_beacon", "core_sample_rack", "outcrop_marker_cairn");
         for (String block : blocks) {
             assertTrue(Files.exists(assets.resolve("blockstates/" + block + ".json")), "Missing blockstate: " + block);
             assertTrue(Files.exists(assets.resolve("models/block/" + block + ".json")), "Missing block model: " + block);
@@ -84,6 +85,11 @@ class EarthGeographyLoreAndAssetsTest {
             assertTrue(Files.exists(data.resolve("recipe/" + block + ".json")), "Missing recipe: " + block);
             assertTrue(zh.has("block.earth_geography." + block), "Missing zh_cn for block: " + block);
         }
+
+        // Verify composite 3D worldgen data files
+        assertTrue(Files.exists(data.resolve("worldgen/configured_feature/composite_lode.json")));
+        assertTrue(Files.exists(data.resolve("worldgen/placed_feature/composite_lode.json")));
+        assertTrue(Files.exists(data.resolve("neoforge/biome_modifier/add_composite_lodes.json")));
     }
 
     private static List<NodeDef> loadNodes(Path root, String ownerNamespace) throws IOException {

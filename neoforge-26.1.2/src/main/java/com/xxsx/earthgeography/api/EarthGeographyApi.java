@@ -21,9 +21,40 @@ import net.minecraft.world.level.block.state.BlockState;
  * query real-time natural geography snapshots and vertical strata profiles through this entry point.
  */
 public final class EarthGeographyApi {
-    public static final int API_VERSION = 1;
+    public static final int API_VERSION = 2;
 
     private EarthGeographyApi() {
+    }
+
+    public enum LodeMorphology {
+        LENS("lens"),
+        VEIN("vein"),
+        PIPE("pipe"),
+        STRATIFORM("stratiform"),
+        PLACER("placer");
+
+        private final String slug;
+
+        LodeMorphology(String slug) {
+            this.slug = slug;
+        }
+
+        public String slug() {
+            return slug;
+        }
+
+        public String translationKey() {
+            return "geo.earth_geography.morphology." + slug;
+        }
+
+        public static LodeMorphology bySlug(String slug) {
+            for (LodeMorphology m : values()) {
+                if (m.slug.equalsIgnoreCase(slug)) {
+                    return m;
+                }
+            }
+            return LENS;
+        }
     }
 
     public enum ClimateZone {
@@ -254,5 +285,119 @@ public final class EarthGeographyApi {
     public static Optional<GeologyQueryApi.RemoteDepositOutline> nearestDeposit(LevelReader level, BlockPos pos, int radius) {
         List<GeologyQueryApi.RemoteDepositOutline> list = EarthOnMinecraftApi.geology().queryDeposits(level, pos, radius);
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
+    }
+
+    public record SeismicSurveyReport(
+            BlockPos origin,
+            LithologyProvince lithology,
+            boolean detected,
+            LodeMorphology morphology,
+            String primaryLodeId,
+            String companionForecast,
+            BlockPos targetPos,
+            int horizontalDistance,
+            int depthDelta,
+            int estimatedReserve,
+            int anomalyStrengthPct,
+            boolean hasAlterationHalo
+    ) {
+    }
+
+    /** Infers the realistic 3D spatial morphology of an Earth Core deposit ID. */
+    public static LodeMorphology inferMorphology(String lodeId) {
+        if (lodeId == null || lodeId.isEmpty()) {
+            return LodeMorphology.LENS;
+        }
+        String lower = lodeId.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("kimberlite") || lower.contains("pipe") || lower.contains("carbonatite")) {
+            return LodeMorphology.PIPE;
+        }
+        if (lower.contains("vein") || lower.contains("chalcopyrite") || lower.contains("auriferous")
+                || lower.contains("cinnabar") || lower.contains("beryl")) {
+            return LodeMorphology.VEIN;
+        }
+        if (lower.contains("coal") || lower.contains("seam") || lower.contains("salt")
+                || lower.contains("phosphorite") || lower.contains("borate") || lower.contains("limestone")
+                || lower.contains("sandstone")) {
+            return LodeMorphology.STRATIFORM;
+        }
+        if (lower.contains("placer") || lower.contains("cassiterite") || lower.contains("bauxite")
+                || lower.contains("laterite")) {
+            return LodeMorphology.PLACER;
+        }
+        return LodeMorphology.LENS;
+    }
+
+    /** Returns the expected companion / halo mineral suite for a given deposit ID. */
+    public static String companionForecastFor(String lodeId) {
+        if (lodeId == null || lodeId.isEmpty()) {
+            return "无显著伴生";
+        }
+        String lower = lodeId.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("magnetite")) {
+            return "贫/普/富磁铁矿分带 + 凝灰岩蚀变晕";
+        }
+        if (lower.contains("chalcopyrite") || lower.contains("auriferous")) {
+            return "黄铜矿 + 含金石英脉 + 花岗/方解石晕";
+        }
+        if (lower.contains("kimberlite")) {
+            return "含钻金伯利岩核心 + 凝灰角砾岩筒晕";
+        }
+        if (lower.contains("coal")) {
+            return "烟煤/无烟煤层 + 砂岩/深板岩顶底板";
+        }
+        if (lower.contains("salt") || lower.contains("phosphorite") || lower.contains("borate")) {
+            return "蒸发岩盐 + 磷块岩 + 硼酸盐 + 石灰岩围岩";
+        }
+        if (lower.contains("cassiterite") || lower.contains("bauxite")) {
+            return "锡石/铝土矿 + 冲积重砂与风化黏土";
+        }
+        if (lower.contains("galena") || lower.contains("sphalerite")) {
+            return "方铅矿 + 闪锌矿多金属硫化物";
+        }
+        if (lower.contains("rare_earth") || lower.contains("uraninite")) {
+            return "稀土碳酸岩 + 独居石与微量晶质铀矿";
+        }
+        return "围岩矿化晕与微量伴生矿物";
+    }
+
+    /** Runs a shallow elastic seismic survey across loaded chunks up to {@code radius} blocks. */
+    public static SeismicSurveyReport runSeismicSurvey(LevelReader level, BlockPos origin, int radius) {
+        int clampedRadius = Math.max(16, Math.min(80, radius));
+        LithologyProvince lithology = GeoMath.classifyLithology(origin.getX(), origin.getY(), origin.getZ());
+        double tectonic = GeoMath.tectonicResonance(origin.getX(), origin.getY(), origin.getZ(), lithology);
+        List<GeologyQueryApi.RemoteDepositOutline> deposits =
+                EarthOnMinecraftApi.geology().queryDeposits(level, origin, clampedRadius);
+
+        boolean hasHalo = false;
+        GeologyQueryApi.RemoteDepositOutline primary = null;
+        for (GeologyQueryApi.RemoteDepositOutline d : deposits) {
+            if (d.lodeId().endsWith("_halo")) {
+                hasHalo = true;
+            } else if (primary == null) {
+                primary = d;
+            }
+        }
+        if (primary == null && !deposits.isEmpty()) {
+            primary = deposits.get(0);
+        }
+
+        if (primary == null) {
+            int baseAnomaly = (int) Math.round(tectonic * 35.0D);
+            return new SeismicSurveyReport(
+                    origin, lithology, false, LodeMorphology.LENS, "", "无显著伴生",
+                    origin, 0, 0, 0, baseAnomaly, hasHalo);
+        }
+
+        LodeMorphology morph = inferMorphology(primary.lodeId());
+        String companions = companionForecastFor(primary.lodeId());
+        BlockPos target = primary.nearestPos();
+        int horizDist = (int) Math.round(primary.horizontalDistance());
+        int depthDelta = target.getY() - origin.getY();
+        int anomaly = (int) Math.min(99, Math.max(42, Math.round(52.0D + tectonic * 28.0D + Math.min(20.0D, primary.estimatedReserve() / 25.0D))));
+
+        return new SeismicSurveyReport(
+                origin, lithology, true, morph, primary.lodeId(), companions,
+                target, horizDist, depthDelta, primary.estimatedReserve(), anomaly, hasHalo);
     }
 }

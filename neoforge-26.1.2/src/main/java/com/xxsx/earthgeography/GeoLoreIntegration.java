@@ -15,8 +15,12 @@ public final class GeoLoreIntegration {
     public static final Identifier NODE_CLIMATOLOGY = EarthGeography.id("geo/climatology_and_humidity");
     public static final Identifier NODE_SOIL_PEDOLOGY = EarthGeography.id("geo/soil_pedology");
     public static final Identifier NODE_GEOMAGNETIC = EarthGeography.id("geo/geomagnetic_prospecting");
+    public static final Identifier NODE_ALTERATION_HALOS = EarthGeography.id("geo/alteration_halos");
+    public static final Identifier NODE_ORE_MORPHOLOGY = EarthGeography.id("geo/ore_morphology");
+    public static final Identifier NODE_SEISMIC_PROSPECTING = EarthGeography.id("geo/seismic_prospecting");
     public static final Identifier NODE_CORE_DRILLING = EarthGeography.id("geo/core_drilling");
     public static final Identifier NODE_REGIONAL_CARTOGRAPHY = EarthGeography.id("geo/regional_cartography");
+    public static final Identifier NODE_METALLOGENIC_PROVINCES = EarthGeography.id("geo/metallogenic_provinces");
     public static final Identifier NODE_PHYSICAL_SYNTHESIS = EarthGeography.id("geo/physical_geography_synthesis");
 
     private GeoLoreIntegration() {

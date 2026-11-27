@@ -111,6 +111,15 @@ public final class GeoBlockEntities {
                 ));
                 paper.shrink(1);
                 items.set(2, atlas);
+            } else if (sample.is(EarthGeography.SEISMIC_PROFILE_STRIP.get())) {
+                GeoComponents.SeismicProfileData d = sample.getOrDefault(EarthGeography.SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY);
+                if (!d.recorded()) {
+                    return;
+                }
+                ItemStack prospectMap = new ItemStack(EarthGeography.MINERAL_PROSPECT_MAP.get());
+                prospectMap.set(EarthGeography.SEISMIC_PROFILE_DATA.get(), d);
+                paper.shrink(1);
+                items.set(2, prospectMap);
             }
         }
 
@@ -367,6 +376,72 @@ public final class GeoBlockEntities {
             super.loadAdditional(input);
             specimens = NonNullList.withSize(CAPACITY, ItemStack.EMPTY);
             ContainerHelper.loadAllItems(input, specimens);
+        }
+    }
+
+    /** Geological Outcrop Marker Cairn: persists regional lithology province, nearest ore deposit, morphology & depth. */
+    public static final class OutcropMarkerCairnBlockEntity extends BlockEntity {
+        private boolean scanned = false;
+        private String lithologySlug = "sedimentary";
+        private String depositId = "";
+        private String morphologySlug = "lens";
+        private int depthDelta = 0;
+
+        public OutcropMarkerCairnBlockEntity(BlockPos pos, BlockState state) {
+            super(EarthGeography.OUTCROP_MARKER_CAIRN_BE.get(), pos, state);
+        }
+
+        public void rescan(Level level, BlockPos pos) {
+            EarthGeographyApi.SeismicSurveyReport report = EarthGeographyApi.runSeismicSurvey(level, pos, 64);
+            this.lithologySlug = report.lithology().slug();
+            this.depositId = report.primaryLodeId();
+            this.morphologySlug = report.morphology().slug();
+            this.depthDelta = report.depthDelta();
+            this.scanned = true;
+            setChanged();
+        }
+
+        public String depositId() {
+            return depositId;
+        }
+
+        public String morphologySlug() {
+            return morphologySlug;
+        }
+
+        public void reportTo(ServerPlayer player) {
+            if (!scanned && level != null) {
+                rescan(level, worldPosition);
+            }
+            EarthGeographyApi.LithologyProvince lith = EarthGeographyApi.LithologyProvince.bySlug(lithologySlug);
+            EarthGeographyApi.LodeMorphology morph = EarthGeographyApi.LodeMorphology.bySlug(morphologySlug);
+            player.sendSystemMessage(Component.translatable(
+                    "msg.earth_geography.cairn_read",
+                    Component.translatable(lith.translationKey()),
+                    depositId.isEmpty() ? "未探明主矿体" : depositId,
+                    Component.translatable(morph.translationKey()),
+                    depthDelta
+            ).withStyle(ChatFormatting.GOLD));
+        }
+
+        @Override
+        protected void saveAdditional(ValueOutput output) {
+            super.saveAdditional(output);
+            output.putBoolean("scanned", scanned);
+            output.putString("lithology", lithologySlug);
+            output.putString("deposit", depositId);
+            output.putString("morphology", morphologySlug);
+            output.putInt("depth_delta", depthDelta);
+        }
+
+        @Override
+        protected void loadAdditional(ValueInput input) {
+            super.loadAdditional(input);
+            scanned = input.getBooleanOr("scanned", false);
+            lithologySlug = input.getStringOr("lithology", "sedimentary");
+            depositId = input.getStringOr("deposit", "");
+            morphologySlug = input.getStringOr("morphology", "lens");
+            depthDelta = input.getIntOr("depth_delta", 0);
         }
     }
 }

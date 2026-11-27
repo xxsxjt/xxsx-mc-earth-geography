@@ -176,4 +176,73 @@ public final class GeoComponents {
             }
         };
     }
+
+    public record SeismicProfileData(
+            boolean recorded,
+            int originX,
+            int originY,
+            int originZ,
+            int targetX,
+            int targetY,
+            int targetZ,
+            String morphologySlug,
+            String lodeId,
+            String companionForecast,
+            int reserve,
+            int anomalyPct
+    ) {
+        public static final SeismicProfileData EMPTY = new SeismicProfileData(
+                false, 0, 0, 0, 0, 0, 0, "lens", "", "", 0, 0);
+
+        public static final Codec<SeismicProfileData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                Codec.BOOL.optionalFieldOf("recorded", false).forGetter(SeismicProfileData::recorded),
+                Codec.INT.optionalFieldOf("ox", 0).forGetter(SeismicProfileData::originX),
+                Codec.INT.optionalFieldOf("oy", 0).forGetter(SeismicProfileData::originY),
+                Codec.INT.optionalFieldOf("oz", 0).forGetter(SeismicProfileData::originZ),
+                Codec.INT.optionalFieldOf("tx", 0).forGetter(SeismicProfileData::targetX),
+                Codec.INT.optionalFieldOf("ty", 0).forGetter(SeismicProfileData::targetY),
+                Codec.INT.optionalFieldOf("tz", 0).forGetter(SeismicProfileData::targetZ),
+                Codec.STRING.optionalFieldOf("morphology", "lens").forGetter(SeismicProfileData::morphologySlug),
+                Codec.STRING.optionalFieldOf("lode_id", "").forGetter(SeismicProfileData::lodeId),
+                Codec.STRING.optionalFieldOf("companions", "").forGetter(SeismicProfileData::companionForecast),
+                Codec.INT.optionalFieldOf("reserve", 0).forGetter(SeismicProfileData::reserve),
+                Codec.INT.optionalFieldOf("anomaly_pct", 0).forGetter(SeismicProfileData::anomalyPct)
+        ).apply(inst, SeismicProfileData::new));
+
+        public static final StreamCodec<ByteBuf, SeismicProfileData> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public SeismicProfileData decode(ByteBuf buf) {
+                return new SeismicProfileData(
+                        ByteBufCodecs.BOOL.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.STRING_UTF8.decode(buf),
+                        ByteBufCodecs.STRING_UTF8.decode(buf),
+                        ByteBufCodecs.STRING_UTF8.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf)
+                );
+            }
+
+            @Override
+            public void encode(ByteBuf buf, SeismicProfileData val) {
+                ByteBufCodecs.BOOL.encode(buf, val.recorded());
+                ByteBufCodecs.VAR_INT.encode(buf, val.originX());
+                ByteBufCodecs.VAR_INT.encode(buf, val.originY());
+                ByteBufCodecs.VAR_INT.encode(buf, val.originZ());
+                ByteBufCodecs.VAR_INT.encode(buf, val.targetX());
+                ByteBufCodecs.VAR_INT.encode(buf, val.targetY());
+                ByteBufCodecs.VAR_INT.encode(buf, val.targetZ());
+                ByteBufCodecs.STRING_UTF8.encode(buf, val.morphologySlug());
+                ByteBufCodecs.STRING_UTF8.encode(buf, val.lodeId());
+                ByteBufCodecs.STRING_UTF8.encode(buf, val.companionForecast());
+                ByteBufCodecs.VAR_INT.encode(buf, val.reserve());
+                ByteBufCodecs.VAR_INT.encode(buf, val.anomalyPct());
+            }
+        };
+    }
 }

@@ -5,6 +5,9 @@
   "requires": [
     {
       "all": "earth_geography:geo/regional_cartography"
+    },
+    {
+      "all": "earth_geography:geo/metallogenic_provinces"
     }
   ],
   "item_requires": [

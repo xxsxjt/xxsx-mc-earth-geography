@@ -1,0 +1,30 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 2,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/field_orientation"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "item": "earth_geography:outcrop_marker_cairn"
+    },
+    {
+      "block": "earth_geography:outcrop_marker_cairn"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 30,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.alteration_halos",
+  "desc_key": "lore.earth_geography.geo.alteration_halos.desc",
+  "icon": "earth_geography:outcrop_marker_cairn"
+}

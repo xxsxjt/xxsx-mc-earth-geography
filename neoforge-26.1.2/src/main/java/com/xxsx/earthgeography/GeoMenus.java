@@ -33,11 +33,13 @@ public final class GeoMenus {
             this.pos = pos;
             container.startOpen(inv.player);
 
-            // Slot 0: Core Sample or Soil Sample
+            // Slot 0: Core Sample, Soil Sample, or Seismic Profile Strip
             addSlot(new Slot(container, 0, 34, 34) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.is(EarthGeography.CORE_SAMPLE.get()) || stack.is(EarthGeography.SOIL_SAMPLE.get());
+                    return stack.is(EarthGeography.CORE_SAMPLE.get())
+                            || stack.is(EarthGeography.SOIL_SAMPLE.get())
+                            || stack.is(EarthGeography.SEISMIC_PROFILE_STRIP.get());
                 }
             });
             // Slot 1: Paper or Field Barograph Paper

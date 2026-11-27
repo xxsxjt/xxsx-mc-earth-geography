@@ -1,0 +1,30 @@
+{
+  "discipline": "earth_lore:geo",
+  "tier": 3,
+  "gate": "theory",
+  "requires": [
+    {
+      "all": "earth_geography:geo/alteration_halos"
+    },
+    {
+      "all": "earth_geography:geo/geomagnetic_prospecting"
+    }
+  ],
+  "item_requires": [
+    {
+      "cond": "xp_level>=5"
+    }
+  ],
+  "unlocks": [],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [
+    "earth_on_minecraft:geologist"
+  ],
+  "study_ticks": 60,
+  "fail_codes": [],
+  "name_key": "lore.earth_geography.geo.ore_morphology",
+  "desc_key": "lore.earth_geography.geo.ore_morphology.desc",
+  "icon": "earth_geography:mineral_specimen_case"
+}

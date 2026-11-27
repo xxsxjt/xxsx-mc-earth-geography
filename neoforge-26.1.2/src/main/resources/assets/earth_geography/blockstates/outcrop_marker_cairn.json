@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "earth_geography:block/outcrop_marker_cairn"
+    }
+  }
+}

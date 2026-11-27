@@ -246,4 +246,47 @@ public final class GeoBlocks {
             return InteractionResult.SUCCESS;
         }
     }
+
+    public static final class OutcropMarkerCairnBlock extends BaseEntityBlock {
+        public static final MapCodec<OutcropMarkerCairnBlock> CODEC = simpleCodec(OutcropMarkerCairnBlock::new);
+        private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 14.0D, 14.0D);
+
+        public OutcropMarkerCairnBlock(Properties props) {
+            super(props);
+        }
+
+        @Override
+        protected MapCodec<? extends BaseEntityBlock> codec() {
+            return CODEC;
+        }
+
+        @Override
+        protected RenderShape getRenderShape(BlockState state) {
+            return RenderShape.MODEL;
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return SHAPE;
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new GeoBlockEntities.OutcropMarkerCairnBlockEntity(pos, state);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!level.isClientSide() && player instanceof ServerPlayer sp
+                    && level.getBlockEntity(pos) instanceof GeoBlockEntities.OutcropMarkerCairnBlockEntity cairn) {
+                if (sp.isShiftKeyDown()) {
+                    cairn.rescan(level, pos);
+                    sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("msg.earth_geography.cairn_refreshed")
+                            .withStyle(net.minecraft.ChatFormatting.GREEN));
+                }
+                cairn.reportTo(sp);
+            }
+            return InteractionResult.SUCCESS;
+        }
+    }
 }

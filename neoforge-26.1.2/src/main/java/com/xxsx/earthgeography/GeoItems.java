@@ -230,6 +230,12 @@ public final class GeoItems {
                         profile.dominantRockId(),
                         lodeLabel
                 ).withStyle(ChatFormatting.GREEN));
+                if (profile.detectedLodeId().endsWith("_halo")) {
+                    sp.sendSystemMessage(Component.translatable(
+                            "msg.earth_geography.core_halo_hint",
+                            profile.detectedLodeId()
+                    ).withStyle(ChatFormatting.GOLD));
+                }
                 level.playSound(null, pos, SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 0.85F, 0.85F);
             }
             return InteractionResult.SUCCESS;
@@ -532,6 +538,186 @@ public final class GeoItems {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
             out.accept(Component.translatable("tooltip.earth_geography.specimen_case").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    public static final class SeismicThumperItem extends Item {
+        public SeismicThumperItem(Properties props) {
+            super(props);
+        }
+
+        @Override
+        public InteractionResult useOn(UseOnContext ctx) {
+            Level level = ctx.getLevel();
+            Player player = ctx.getPlayer();
+            BlockPos pos = ctx.getClickedPos();
+            BlockState state = level.getBlockState(pos);
+
+            boolean validGround = state.is(BlockTags.BASE_STONE_OVERWORLD)
+                    || state.is(BlockTags.DIRT)
+                    || state.is(BlockTags.SAND)
+                    || state.is(BlockTags.TERRACOTTA)
+                    || state.is(Blocks.GRAVEL)
+                    || state.is(Blocks.DEEPSLATE)
+                    || EarthOnMinecraftApi.geology().inspect(level, pos).isPresent();
+
+            if (!validGround) {
+                if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                    sp.sendSystemMessage(Component.translatable("msg.earth_geography.seismic_invalid").withStyle(ChatFormatting.RED));
+                }
+                return InteractionResult.FAIL;
+            }
+
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                EarthGeographyApi.SeismicSurveyReport report = EarthGeographyApi.runSeismicSurvey(level, pos, 64);
+                ItemStack strip = new ItemStack(EarthGeography.SEISMIC_PROFILE_STRIP.get());
+                strip.set(EarthGeography.SEISMIC_PROFILE_DATA.get(), new GeoComponents.SeismicProfileData(
+                        true,
+                        pos.getX(), pos.getY(), pos.getZ(),
+                        report.targetPos().getX(), report.targetPos().getY(), report.targetPos().getZ(),
+                        report.morphology().slug(),
+                        report.primaryLodeId(),
+                        report.companionForecast(),
+                        report.estimatedReserve(),
+                        report.anomalyStrengthPct()
+                ));
+                if (!sp.getInventory().add(strip)) {
+                    sp.drop(strip, false);
+                }
+
+                ItemStack thumper = ctx.getItemInHand();
+                EquipmentSlot slot = ctx.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+                thumper.hurtAndBreak(1, sp, slot);
+                sp.getCooldowns().addCooldown(thumper, 40);
+
+                if (report.detected()) {
+                    String bearing = GeoMath.cardinalBearing(
+                            report.targetPos().getX() - pos.getX(),
+                            report.targetPos().getZ() - pos.getZ());
+                    sp.sendSystemMessage(Component.translatable(
+                            "msg.earth_geography.seismic_hit",
+                            report.primaryLodeId(),
+                            Component.translatable(report.morphology().translationKey()),
+                            bearing,
+                            report.horizontalDistance(),
+                            report.depthDelta(),
+                            report.anomalyStrengthPct(),
+                            report.companionForecast()
+                    ).withStyle(ChatFormatting.GOLD));
+                } else {
+                    sp.sendSystemMessage(Component.translatable(
+                            "msg.earth_geography.seismic_none",
+                            Component.translatable(report.lithology().translationKey()),
+                            report.anomalyStrengthPct()
+                    ).withStyle(ChatFormatting.AQUA));
+                }
+                level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.55F, 0.55F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+            out.accept(Component.translatable("tooltip.earth_geography.seismic_thumper").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    public static final class SeismicProfileStripItem extends Item {
+        public SeismicProfileStripItem(Properties props) {
+            super(props);
+        }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                GeoComponents.SeismicProfileData d = stack.getOrDefault(EarthGeography.SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY);
+                if (!d.recorded()) {
+                    sp.sendSystemMessage(Component.translatable("tooltip.earth_geography.sample_empty").withStyle(ChatFormatting.GRAY));
+                    return InteractionResult.PASS;
+                }
+                EarthGeographyApi.LodeMorphology morph = EarthGeographyApi.LodeMorphology.bySlug(d.morphologySlug());
+                sp.sendSystemMessage(Component.translatable(
+                        "msg.earth_geography.seismic_strip_read",
+                        d.originX(), d.originZ(),
+                        d.lodeId().isEmpty() ? "无显著富集" : d.lodeId(),
+                        Component.translatable(morph.translationKey()),
+                        d.anomalyPct(),
+                        d.companionForecast().isEmpty() ? "无" : d.companionForecast()
+                ).withStyle(ChatFormatting.AQUA));
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+            out.accept(Component.translatable("tooltip.earth_geography.seismic_strip").withStyle(ChatFormatting.GRAY));
+            GeoComponents.SeismicProfileData d = stack.getOrDefault(EarthGeography.SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY);
+            if (d.recorded()) {
+                EarthGeographyApi.LodeMorphology morph = EarthGeographyApi.LodeMorphology.bySlug(d.morphologySlug());
+                out.accept(Component.translatable(
+                        "msg.earth_geography.seismic_strip_read",
+                        d.originX(), d.originZ(),
+                        d.lodeId().isEmpty() ? "无显著富集" : d.lodeId(),
+                        Component.translatable(morph.translationKey()),
+                        d.anomalyPct(),
+                        d.companionForecast().isEmpty() ? "无" : d.companionForecast()
+                ).withStyle(ChatFormatting.GOLD));
+            }
+        }
+    }
+
+    public static final class MineralProspectMapItem extends Item {
+        public MineralProspectMapItem(Properties props) {
+            super(props);
+        }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                GeoComponents.SeismicProfileData d = stack.getOrDefault(EarthGeography.SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY);
+                if (!d.recorded()) {
+                    EarthGeographyApi.SeismicSurveyReport live = EarthGeographyApi.runSeismicSurvey(level, sp.blockPosition(), 64);
+                    sp.sendSystemMessage(Component.translatable(
+                            "msg.earth_geography.prospect_map_read",
+                            live.primaryLodeId().isEmpty() ? "无显著富集" : live.primaryLodeId(),
+                            Component.translatable(live.morphology().translationKey()),
+                            live.targetPos().getX(), live.targetPos().getY(), live.targetPos().getZ(),
+                            live.companionForecast(),
+                            live.estimatedReserve()
+                    ).withStyle(ChatFormatting.GOLD));
+                } else {
+                    EarthGeographyApi.LodeMorphology morph = EarthGeographyApi.LodeMorphology.bySlug(d.morphologySlug());
+                    sp.sendSystemMessage(Component.translatable(
+                            "msg.earth_geography.prospect_map_read",
+                            d.lodeId().isEmpty() ? "无显著富集" : d.lodeId(),
+                            Component.translatable(morph.translationKey()),
+                            d.targetX(), d.targetY(), d.targetZ(),
+                            d.companionForecast().isEmpty() ? "无" : d.companionForecast(),
+                            d.reserve()
+                    ).withStyle(ChatFormatting.GOLD));
+                }
+                level.playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.7F, 0.95F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+            out.accept(Component.translatable("tooltip.earth_geography.prospect_map").withStyle(ChatFormatting.GRAY));
+            GeoComponents.SeismicProfileData d = stack.getOrDefault(EarthGeography.SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY);
+            if (d.recorded()) {
+                EarthGeographyApi.LodeMorphology morph = EarthGeographyApi.LodeMorphology.bySlug(d.morphologySlug());
+                out.accept(Component.translatable(
+                        "msg.earth_geography.prospect_map_read",
+                        d.lodeId().isEmpty() ? "无显著富集" : d.lodeId(),
+                        Component.translatable(morph.translationKey()),
+                        d.targetX(), d.targetY(), d.targetZ(),
+                        d.companionForecast().isEmpty() ? "无" : d.companionForecast(),
+                        d.reserve()
+                ).withStyle(ChatFormatting.GOLD));
+            }
         }
     }
 }
