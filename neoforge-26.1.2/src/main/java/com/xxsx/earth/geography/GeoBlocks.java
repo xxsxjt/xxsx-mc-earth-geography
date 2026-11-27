@@ -1,4 +1,4 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;

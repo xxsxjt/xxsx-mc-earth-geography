@@ -1,14 +1,14 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.xxsx.earthlore.core.Gate;
-import com.xxsx.earthlore.core.GraphValidator;
-import com.xxsx.earthlore.core.NodeDef;
-import com.xxsx.earthlore.core.Prereq;
-import com.xxsx.earthlore.core.Reachability;
+import com.xxsx.earth.lore.core.Gate;
+import com.xxsx.earth.lore.core.GraphValidator;
+import com.xxsx.earth.lore.core.NodeDef;
+import com.xxsx.earth.lore.core.Prereq;
+import com.xxsx.earth.lore.core.Reachability;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,7 +30,7 @@ class EarthGeographyLoreAndAssetsTest {
 
     private static final GraphValidator.DependencyRule DEPS = (owner, other) ->
             owner.equals(other) || "earth_lore".equals(other)
-                    || ("earth_geography".equals(owner) && "earth_on_minecraft".equals(other));
+                    || ("earth_geography".equals(owner) && "earth_core".equals(other));
 
     @Test
     void allTwelveGeographyLoreNodesValidateAndAreReachable() throws IOException {
@@ -38,11 +38,11 @@ class EarthGeographyLoreAndAssetsTest {
         List<NodeDef> geoNodes = loadNodes(root, "earth_geography");
         assertEquals(12, geoNodes.size(), "Expected 12 earth_geography lore nodes");
 
-        // Include anchor root node from earth_on_minecraft so GraphValidator verifies full reachability
+        // Include anchor root node from earth_core so GraphValidator verifies full reachability
         List<NodeDef> combined = new ArrayList<>();
         combined.add(new NodeDef(
-                "earth_on_minecraft:geo/geology_basics",
-                "earth_lore:geo", 0, Gate.ROOT, List.of(), List.of("item:earth_on_minecraft:geology_hammer"), false));
+                "earth_core:geo/geology_basics",
+                "earth_lore:geo", 0, Gate.ROOT, List.of(), List.of("item:earth_core:geology_hammer"), false));
         combined.addAll(geoNodes);
 
         GraphValidator.Result validated = GraphValidator.validate(combined, DISCIPLINES, DEPS);

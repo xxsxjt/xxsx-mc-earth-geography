@@ -1,4 +1,4 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;

@@ -1,10 +1,10 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
-import com.xxsx.earthgeography.api.EarthGeographyApi;
-import com.xxsx.earthgeography.api.EarthGeographyApi.LithologyProvince;
-import com.xxsx.earthgeography.api.EarthGeographyApi.LodeMorphology;
-import com.xxsx.earthgeography.worldgen.CompositeLodePlanner;
-import com.xxsx.earthgeography.worldgen.CompositeLodePlanner.ZoneRole;
+import com.xxsx.earth.geography.api.EarthGeographyApi;
+import com.xxsx.earth.geography.api.EarthGeographyApi.LithologyProvince;
+import com.xxsx.earth.geography.api.EarthGeographyApi.LodeMorphology;
+import com.xxsx.earth.geography.worldgen.CompositeLodePlanner;
+import com.xxsx.earth.geography.worldgen.CompositeLodePlanner.ZoneRole;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;

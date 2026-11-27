@@ -1,7 +1,7 @@
-package com.xxsx.earthgeography.api;
+package com.xxsx.earth.geography.api;
 
-import com.xxsx.earthonminecraft.api.v1.EarthOnMinecraftApi;
-import com.xxsx.earthonminecraft.api.v1.GeologyQueryApi;
+import com.xxsx.earth.core.api.v1.EarthCoreApi;
+import com.xxsx.earth.core.api.v1.GeologyQueryApi;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -253,7 +253,7 @@ public final class EarthGeographyApi {
             String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
             rockCounts.merge(blockId, 1, Integer::sum);
 
-            Optional<GeologyQueryApi.GeologySample> sample = EarthOnMinecraftApi.geology().inspect(level, cursor);
+            Optional<GeologyQueryApi.GeologySample> sample = EarthCoreApi.geology().inspect(level, cursor);
             if (sample.isPresent() && sample.get().earthNaturalSource() && directOre.isEmpty()) {
                 directOre = sample.get().blockId().getPath();
             }
@@ -265,7 +265,7 @@ public final class EarthGeographyApi {
                 .orElse("minecraft:stone");
 
         List<GeologyQueryApi.RemoteDepositOutline> deposits =
-                EarthOnMinecraftApi.geology().queryDeposits(level, startPos, 48);
+                EarthCoreApi.geology().queryDeposits(level, startPos, 48);
         String lodeId = directOre;
         int reserve = 0;
         if (!deposits.isEmpty()) {
@@ -283,7 +283,7 @@ public final class EarthGeographyApi {
 
     /** Convenience wrapper for nearest Earth Core deposit within radius blocks. */
     public static Optional<GeologyQueryApi.RemoteDepositOutline> nearestDeposit(LevelReader level, BlockPos pos, int radius) {
-        List<GeologyQueryApi.RemoteDepositOutline> list = EarthOnMinecraftApi.geology().queryDeposits(level, pos, radius);
+        List<GeologyQueryApi.RemoteDepositOutline> list = EarthCoreApi.geology().queryDeposits(level, pos, radius);
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
 
@@ -367,7 +367,7 @@ public final class EarthGeographyApi {
         LithologyProvince lithology = GeoMath.classifyLithology(origin.getX(), origin.getY(), origin.getZ());
         double tectonic = GeoMath.tectonicResonance(origin.getX(), origin.getY(), origin.getZ(), lithology);
         List<GeologyQueryApi.RemoteDepositOutline> deposits =
-                EarthOnMinecraftApi.geology().queryDeposits(level, origin, clampedRadius);
+                EarthCoreApi.geology().queryDeposits(level, origin, clampedRadius);
 
         boolean hasHalo = false;
         GeologyQueryApi.RemoteDepositOutline primary = null;

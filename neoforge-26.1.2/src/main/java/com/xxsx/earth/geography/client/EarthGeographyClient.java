@@ -1,7 +1,7 @@
-package com.xxsx.earthgeography.client;
+package com.xxsx.earth.geography.client;
 
-import com.xxsx.earthgeography.EarthGeography;
-import com.xxsx.earthgeography.GeoMenus;
+import com.xxsx.earth.geography.EarthGeography;
+import com.xxsx.earth.geography.GeoMenus;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;

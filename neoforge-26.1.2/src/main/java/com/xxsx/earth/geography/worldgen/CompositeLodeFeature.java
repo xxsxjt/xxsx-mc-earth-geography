@@ -1,8 +1,8 @@
-package com.xxsx.earthgeography.worldgen;
+package com.xxsx.earth.geography.worldgen;
 
 import com.mojang.serialization.Codec;
-import com.xxsx.earthgeography.api.EarthGeographyApi.LithologyProvince;
-import com.xxsx.earthgeography.api.GeoMath;
+import com.xxsx.earth.geography.api.EarthGeographyApi.LithologyProvince;
+import com.xxsx.earth.geography.api.GeoMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -68,7 +68,7 @@ public final class CompositeLodeFeature extends Feature<NoneFeatureConfiguration
     }
 
     public static Block resolveEarthCoreBlock(String path) {
-        Identifier id = Identifier.fromNamespaceAndPath("earth_on_minecraft", path);
+        Identifier id = Identifier.fromNamespaceAndPath("earth_core", path);
         return BuiltInRegistries.BLOCK.getValue(id);
     }
 

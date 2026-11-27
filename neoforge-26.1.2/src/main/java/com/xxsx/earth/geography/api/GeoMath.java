@@ -1,4 +1,4 @@
-package com.xxsx.earthgeography.api;
+package com.xxsx.earth.geography.api;
 
 import java.util.Locale;
 

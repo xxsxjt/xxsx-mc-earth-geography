@@ -1,0 +1,116 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = '0.3.0'
+group = 'com.xxsx.earth.geography'
+base.archivesName = 'earth-geography-neoforge-26.1.2'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = '26.1.2.124'
+
+    runs {
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+            programArgument('--nogui')
+        }
+        selftestServer {
+            server()
+            gameDirectory = project.file('runs/server')
+            programArgument('--nogui')
+            jvmArgument('-Dearth_geography.selftest=true')
+        }
+    }
+
+    mods {
+        earth_geography {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    maven {
+        url = uri('https://maven.blamejared.com')
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
+    mavenCentral()
+}
+
+def resolveDepJar = { String filename, List<String> candidates ->
+    for (String c : candidates) {
+        File f = file(c)
+        if (f.exists()) {
+            return f
+        }
+    }
+    throw new GradleException("Missing dependency jar ${filename}. Checked: ${candidates}")
+}
+
+def earthLoreJar = resolveDepJar('earth-lore-neoforge-26.1.2-0.2.0.jar', [
+    'libs/earth-lore-neoforge-26.1.2-0.2.0.jar',
+    '../../xxsx-mc-earth-lore/neoforge-26.1.2/build/libs/earth-lore-neoforge-26.1.2-0.2.0.jar',
+    '/app/applet/deliverables/earth-lore-neoforge-26.1.2-0.2.0.jar'
+])
+
+def earthCoreJar = resolveDepJar('earth-core-neoforge-26.1.2-0.3.0.jar', [
+    'libs/earth-core-neoforge-26.1.2-0.3.0.jar',
+    '../../xxsx-mc-earth-core/neoforge-26.1.2/build/libs/earth-core-neoforge-26.1.2-0.3.0.jar',
+    '/app/applet/deliverables/earth-core-neoforge-26.1.2-0.3.0.jar'
+])
+
+def withEarthLoreRuntime = (findProperty('withEarthLore') ?: 'false').toString().toBoolean()
+
+dependencies {
+    // earth_lore is an optional difficulty addon; defaults to compileOnly+testImplementation so earth_geography runs standalone without earth_lore
+    if (withEarthLoreRuntime) {
+        implementation files(earthLoreJar)
+    } else {
+        compileOnly files(earthLoreJar)
+        testImplementation files(earthLoreJar)
+    }
+    implementation files(earthCoreJar)
+
+    compileOnly 'mezz.jei:jei-26.1.2-common-api:29.53.0.112'
+    compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.53.0.112'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+jar {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from('../LICENSE') {
+        into 'META-INF'
+    }
+    manifest {
+        attributes([
+            'Specification-Title'     : 'earth_geography',
+            'Specification-Vendor'    : 'xxsx',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.jar.archiveVersion,
+            'Implementation-Vendor'   : 'xxsx'
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

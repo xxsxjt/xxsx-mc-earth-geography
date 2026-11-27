@@ -1,4 +1,4 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

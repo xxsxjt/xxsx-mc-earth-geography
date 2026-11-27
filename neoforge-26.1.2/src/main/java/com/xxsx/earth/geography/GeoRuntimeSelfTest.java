@@ -1,7 +1,6 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
-import com.xxsx.earthgeography.api.EarthGeographyApi;
-import com.xxsx.earthlore.api.LoreApi;
+import com.xxsx.earth.geography.api.EarthGeographyApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
@@ -61,17 +60,17 @@ public final class GeoRuntimeSelfTest {
             int totalPlacedVoxels = 0;
             int idx = 0;
             for (EarthGeographyApi.LodeMorphology morph : EarthGeographyApi.LodeMorphology.values()) {
-                var plan = com.xxsx.earthgeography.worldgen.CompositeLodePlanner.planByMorphology(
+                var plan = com.xxsx.earth.geography.worldgen.CompositeLodePlanner.planByMorphology(
                         morph, EarthGeographyApi.LithologyProvince.VOLCANIC, 4242L + idx * 97L);
                 BlockPos center = new BlockPos(96 + idx * 40, 12, 96);
-                int placed = com.xxsx.earthgeography.worldgen.CompositeLodeFeature.placePlan(overworld, center, plan, true);
+                int placed = com.xxsx.earth.geography.worldgen.CompositeLodeFeature.placePlan(overworld, center, plan, true);
                 check(placed >= 25, "Expected >=25 blocks placed for morphology " + morph + ", got " + placed);
                 totalPlacedVoxels += placed;
                 idx++;
             }
             // Verify Earth Core recognizes the zoned magnetite lens at (96, 12, 96) with real finite reserves!
             BlockPos lensCenter = new BlockPos(96, 12, 96);
-            var lensDeposits = com.xxsx.earthonminecraft.api.v1.EarthOnMinecraftApi.geology().queryDeposits(overworld, lensCenter.above(14), 32);
+            var lensDeposits = com.xxsx.earth.core.api.v1.EarthCoreApi.geology().queryDeposits(overworld, lensCenter.above(14), 32);
             check(!lensDeposits.isEmpty(), "Earth Core GeologyQueryApi failed to detect placed 3D composite lens!");
             EarthGeography.LOGGER.info("[earth_geography/SELFTEST] 3/9 PASS CompositeLodeFeature placed all 5 morphologies ({} voxels) & Earth Core detected {} (reserve={})",
                     totalPlacedVoxels, lensDeposits.get(0).lodeId(), lensDeposits.get(0).estimatedReserve());
@@ -174,9 +173,9 @@ public final class GeoRuntimeSelfTest {
             check(geoBlocks == 5, "Expected 5 registered blocks, got " + geoBlocks);
             check(geoFeatures == 1, "Expected 1 registered worldgen Feature (composite_lode), got " + geoFeatures);
             check(geoRecipes == 14, "Expected 14 loaded crafting recipes, got " + geoRecipes);
-            check(!LoreApi.nodesFor(EarthGeography.SURVEY_TABLE.get()).isEmpty(), "earth_lore binding missing for survey_table");
-            check(!LoreApi.nodesFor(EarthGeography.SEISMIC_THUMPER.get()).isEmpty(), "earth_lore binding missing for seismic_thumper");
-            check(!LoreApi.nodesFor(EarthGeography.OUTCROP_MARKER_CAIRN.get()).isEmpty(), "earth_lore binding missing for outcrop_marker_cairn");
+            check(GeoLoreIntegration.hasLiveBinding(EarthGeography.SURVEY_TABLE.get()), "earth_lore binding missing for survey_table");
+            check(GeoLoreIntegration.hasLiveBinding(EarthGeography.SEISMIC_THUMPER.get()), "earth_lore binding missing for seismic_thumper");
+            check(GeoLoreIntegration.hasLiveBinding(EarthGeography.OUTCROP_MARKER_CAIRN.get()), "earth_lore binding missing for outcrop_marker_cairn");
             EarthGeography.LOGGER.info("[earth_geography/SELFTEST] 9/9 PASS Registries (items={}, blocks={}, features={}, recipes={}) & earth_lore live bindings",
                     geoItems, geoBlocks, geoFeatures, geoRecipes);
             passed++;

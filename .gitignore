@@ -1,0 +1,7 @@
+.gradle/
+build/
+runs/
+out/
+.idea/
+*.iml
+neoforge-26.1.2/libs/

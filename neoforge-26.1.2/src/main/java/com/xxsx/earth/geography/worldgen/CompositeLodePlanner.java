@@ -1,7 +1,7 @@
-package com.xxsx.earthgeography.worldgen;
+package com.xxsx.earth.geography.worldgen;
 
-import com.xxsx.earthgeography.api.EarthGeographyApi.LithologyProvince;
-import com.xxsx.earthgeography.api.EarthGeographyApi.LodeMorphology;
+import com.xxsx.earth.geography.api.EarthGeographyApi.LithologyProvince;
+import com.xxsx.earth.geography.api.EarthGeographyApi.LodeMorphology;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

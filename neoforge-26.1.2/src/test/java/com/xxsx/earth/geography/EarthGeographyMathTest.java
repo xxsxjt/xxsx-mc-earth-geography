@@ -1,7 +1,7 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
-import com.xxsx.earthgeography.api.EarthGeographyApi;
-import com.xxsx.earthgeography.api.GeoMath;
+import com.xxsx.earth.geography.api.EarthGeographyApi;
+import com.xxsx.earth.geography.api.GeoMath;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

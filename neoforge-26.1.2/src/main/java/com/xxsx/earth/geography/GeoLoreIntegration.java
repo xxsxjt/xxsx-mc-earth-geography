@@ -1,11 +1,13 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
-import com.xxsx.earthlore.api.LoreApi;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ItemLike;
+import net.neoforged.fml.ModList;
 
 /**
- * Earth Lore knowledge node identifiers and helpers for Earth: Geography.
+ * Optional Earth Lore knowledge node identifiers and safe bridge for Earth: Geography.
+ * When earth_lore is not installed, all knowledge checks pass open so players can play without knowledge gating.
  */
 public final class GeoLoreIntegration {
     public static final Identifier DISCIPLINE_GEO = Identifier.fromNamespaceAndPath("earth_lore", "geo");
@@ -26,13 +28,38 @@ public final class GeoLoreIntegration {
     private GeoLoreIntegration() {
     }
 
+    public static boolean isLoreLoaded() {
+        return ModList.get().isLoaded("earth_lore");
+    }
+
     public static boolean knows(ServerPlayer player, Identifier node) {
-        return player != null && LoreApi.knows(player, node);
+        if (!isLoreLoaded()) return true;
+        return player != null && Bridge.knows(player, node);
     }
 
     public static void grantIfMissing(ServerPlayer player, Identifier node) {
-        if (player != null && !LoreApi.knows(player, node)) {
-            LoreApi.grant(player, node);
+        if (isLoreLoaded() && player != null) {
+            Bridge.grantIfMissing(player, node);
+        }
+    }
+
+    public static boolean hasLiveBinding(ItemLike item) {
+        return !isLoreLoaded() || Bridge.hasLiveBinding(item);
+    }
+
+    private static final class Bridge {
+        static boolean knows(ServerPlayer player, Identifier node) {
+            return com.xxsx.earth.lore.api.LoreApi.knows(player, node);
+        }
+
+        static void grantIfMissing(ServerPlayer player, Identifier node) {
+            if (!com.xxsx.earth.lore.api.LoreApi.knows(player, node)) {
+                com.xxsx.earth.lore.api.LoreApi.grant(player, node);
+            }
+        }
+
+        static boolean hasLiveBinding(ItemLike item) {
+            return !com.xxsx.earth.lore.api.LoreApi.nodesFor(item).isEmpty();
         }
     }
 }

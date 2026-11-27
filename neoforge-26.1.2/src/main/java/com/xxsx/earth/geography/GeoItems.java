@@ -1,9 +1,9 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
-import com.xxsx.earthgeography.api.EarthGeographyApi;
-import com.xxsx.earthgeography.api.GeoMath;
-import com.xxsx.earthonminecraft.api.v1.EarthOnMinecraftApi;
-import com.xxsx.earthonminecraft.api.v1.GeologyQueryApi;
+import com.xxsx.earth.geography.api.EarthGeographyApi;
+import com.xxsx.earth.geography.api.GeoMath;
+import com.xxsx.earth.core.api.v1.EarthCoreApi;
+import com.xxsx.earth.core.api.v1.GeologyQueryApi;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -188,7 +188,7 @@ public final class GeoItems {
                     || state.is(Blocks.GRAVEL)
                     || state.is(Blocks.COBBLESTONE)
                     || state.is(Blocks.DEEPSLATE)
-                    || EarthOnMinecraftApi.geology().inspect(level, pos).isPresent();
+                    || EarthCoreApi.geology().inspect(level, pos).isPresent();
 
             if (!validStrata) {
                 if (!level.isClientSide() && player instanceof ServerPlayer sp) {
@@ -514,14 +514,14 @@ public final class GeoItems {
                     return InteractionResult.FAIL;
                 }
                 Identifier blockId = BuiltInRegistries.BLOCK.getKey(blockItem.getBlock());
-                Optional<GeologyQueryApi.GeologySample> sample = EarthOnMinecraftApi.geology().describe(blockId);
+                Optional<GeologyQueryApi.GeologySample> sample = EarthCoreApi.geology().describe(blockId);
                 if (sample.isPresent()) {
                     GeologyQueryApi.GeologySample s = sample.get();
                     sp.sendSystemMessage(Component.translatable(
                             "msg.earth_geography.specimen_identified",
                             blockId.getPath(),
-                            s.role().name(),
-                            s.formula().isEmpty() ? "-" : s.formula(),
+                            s.miningStage(),
+                            s.mineralFamily().isEmpty() ? "-" : s.mineralFamily(),
                             s.earthNaturalSource() ? "是" : "否"
                     ).withStyle(ChatFormatting.GOLD));
                 } else {
@@ -559,7 +559,7 @@ public final class GeoItems {
                     || state.is(BlockTags.TERRACOTTA)
                     || state.is(Blocks.GRAVEL)
                     || state.is(Blocks.DEEPSLATE)
-                    || EarthOnMinecraftApi.geology().inspect(level, pos).isPresent();
+                    || EarthCoreApi.geology().inspect(level, pos).isPresent();
 
             if (!validGround) {
                 if (!level.isClientSide() && player instanceof ServerPlayer sp) {

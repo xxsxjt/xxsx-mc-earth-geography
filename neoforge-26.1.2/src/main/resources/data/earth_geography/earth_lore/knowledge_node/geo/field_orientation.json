@@ -4,7 +4,7 @@
   "gate": "theory",
   "requires": [
     {
-      "all": "earth_on_minecraft:geo/geology_basics"
+      "all": "earth_core:geo/geology_basics"
     }
   ],
   "item_requires": [],
@@ -26,7 +26,7 @@
     "notes"
   ],
   "teachers": [
-    "earth_on_minecraft:geologist"
+    "earth_core:geologist"
   ],
   "study_ticks": 15,
   "fail_codes": [],

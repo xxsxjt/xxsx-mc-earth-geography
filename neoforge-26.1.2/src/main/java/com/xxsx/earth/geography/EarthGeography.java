@@ -1,6 +1,6 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
-import com.xxsx.earthgeography.client.EarthGeographyClient;
+import com.xxsx.earth.geography.client.EarthGeographyClient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -50,8 +50,8 @@ public final class EarthGeography {
     public static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, MODID);
 
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.xxsx.earthgeography.worldgen.CompositeLodeFeature> COMPOSITE_LODE_FEATURE =
-            FEATURES.register("composite_lode", () -> new com.xxsx.earthgeography.worldgen.CompositeLodeFeature(
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.xxsx.earth.geography.worldgen.CompositeLodeFeature> COMPOSITE_LODE_FEATURE =
+            FEATURES.register("composite_lode", () -> new com.xxsx.earth.geography.worldgen.CompositeLodeFeature(
                     net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
 
     private static final List<ItemLike> TAB_ITEMS = new ArrayList<>();
@@ -199,7 +199,7 @@ public final class EarthGeography {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             EarthGeographyClient.register(modBus);
         }
-        LOGGER.info("[earth_geography] loaded v0.2.0 (15 items, 5 blocks, 12 lore nodes, CompositeLodeFeature, EarthGeographyApi v2)");
+        LOGGER.info("[earth_geography] loaded v0.3.0 (15 items, 5 blocks, 12 lore nodes, CompositeLodeFeature, EarthGeographyApi v2)");
     }
 
     public static Identifier id(String path) {

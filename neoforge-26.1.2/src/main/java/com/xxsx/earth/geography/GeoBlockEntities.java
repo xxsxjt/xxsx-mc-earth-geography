@@ -1,8 +1,8 @@
-package com.xxsx.earthgeography;
+package com.xxsx.earth.geography;
 
-import com.xxsx.earthgeography.api.EarthGeographyApi;
-import com.xxsx.earthgeography.api.GeoMath;
-import com.xxsx.earthonminecraft.api.v1.GeologyQueryApi;
+import com.xxsx.earth.geography.api.EarthGeographyApi;
+import com.xxsx.earth.geography.api.GeoMath;
+import com.xxsx.earth.core.api.v1.GeologyQueryApi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
