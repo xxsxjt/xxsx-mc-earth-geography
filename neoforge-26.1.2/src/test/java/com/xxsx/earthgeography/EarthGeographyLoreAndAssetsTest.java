@@ -90,6 +90,12 @@ class EarthGeographyLoreAndAssetsTest {
         assertTrue(Files.exists(data.resolve("worldgen/configured_feature/composite_lode.json")));
         assertTrue(Files.exists(data.resolve("worldgen/placed_feature/composite_lode.json")));
         assertTrue(Files.exists(data.resolve("neoforge/biome_modifier/add_composite_lodes.json")));
+
+        // Verify Earth Series AGPL-3.0-only license consistency
+        String modsToml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8);
+        assertTrue(modsToml.contains("license=\"AGPL-3.0-only\""), "neoforge.mods.toml must declare AGPL-3.0-only");
+        String rootLicense = Files.readString(Path.of("../LICENSE"), StandardCharsets.UTF_8);
+        assertTrue(rootLicense.contains("GNU AFFERO GENERAL PUBLIC LICENSE"), "Root LICENSE must be GNU AGPL v3.0");
     }
 
     private static List<NodeDef> loadNodes(Path root, String ownerNamespace) throws IOException {
