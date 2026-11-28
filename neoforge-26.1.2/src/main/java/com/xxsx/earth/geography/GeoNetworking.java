@@ -184,7 +184,7 @@ public final class GeoNetworking {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("0.4.0")
+        event.registrar("0.4.1")
                 .playToClient(DepositRadarScanPayload.TYPE, DepositRadarScanPayload.CODEC)
                 .playToClient(FieldHandbookPayload.TYPE, FieldHandbookPayload.CODEC)
                 .playToServer(RequestRadarRescanPayload.TYPE, RequestRadarRescanPayload.CODEC,

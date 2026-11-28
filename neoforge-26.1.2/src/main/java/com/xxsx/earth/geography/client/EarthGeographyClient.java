@@ -208,8 +208,10 @@ public final class EarthGeographyClient {
                 }
             }
 
-            // Footer hint
-            g.text(font, Component.literal("群系: " + data.biomeName() + " · 悬停色点看坐标"),
+            // Footer hint (compact so it never collides with right-hand Rescan/Done buttons)
+            String shortBiome = data.biomeName().replace("minecraft:", "");
+            if (shortBiome.length() > 14) shortBiome = shortBiome.substring(0, 14) + "…";
+            g.text(font, Component.literal("群系:" + shortBiome + " · 悬停看坐标"),
                     left + 12, top + panelH - 18, 0xFF6B5439, false);
 
             super.extractRenderState(g, mouseX, mouseY, delta);

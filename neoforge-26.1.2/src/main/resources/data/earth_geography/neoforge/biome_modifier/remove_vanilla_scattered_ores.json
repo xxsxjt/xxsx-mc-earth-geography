@@ -19,7 +19,8 @@
     "minecraft:ore_diamond_medium",
     "minecraft:ore_diamond_large",
     "minecraft:ore_diamond_buried",
-    "minecraft:ore_emerald"
+    "minecraft:ore_emerald",
+    "minecraft:ore_gold_extra"
   ],
   "steps": [
     "underground_ores"
