@@ -4,7 +4,7 @@ license="AGPL-3.0-only"
 
 [[mods]]
 modId="earth_geography"
-version="0.4.0"
+version="0.4.1"
 displayName="地球：地理学 (Earth: Geography)"
 description='''地球系列自然地理、三维复合矿脉与野外勘探测绘附属模组：内置 5 类真实成矿省三维复合矿体生成器（分带磁铁矿透镜体/热液铜金脉/金伯利岩筒/沉积煤盐磷层/冲积砂矿，主矿+伴生矿+围岩蚀变晕同体成型并与地球核心有限储量无缝互通）、跨模组自然地理 API v2、便携地震震源锤与勘探详图、6 类测绘仪表、5 个功能方块及 12 项 earth_lore 地理学识节点。
 Natural Geography, 3D Composite Ore Deposits & Field Surveying expansion for the Earth series: province-driven 3D composite ore generator (zoned magnetite lenses, hydrothermal copper-gold veins, kimberlite pipes, stratiform seams, alluvial placers) using Earth Core's finite-reserve deposit blocks, EarthGeographyApi v2, Portable Seismic Thumper & Mineral Prospecting Maps, Outcrop Marker Cairn, and 12 earth_lore knowledge nodes.'''
