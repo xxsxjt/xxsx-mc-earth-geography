@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '0.3.0'
+version = '0.3.1'
 group = 'com.xxsx.earth.geography'
 base.archivesName = 'earth-geography-neoforge-26.1.2'
 
@@ -53,10 +53,10 @@ def resolveDepJar = { String filename, List<String> candidates ->
     throw new GradleException("Missing dependency jar ${filename}. Checked: ${candidates}")
 }
 
-def earthLoreJar = resolveDepJar('earth-lore-neoforge-26.1.2-0.2.0.jar', [
-    'libs/earth-lore-neoforge-26.1.2-0.2.0.jar',
-    '../../xxsx-mc-earth-lore/neoforge-26.1.2/build/libs/earth-lore-neoforge-26.1.2-0.2.0.jar',
-    '/app/applet/deliverables/earth-lore-neoforge-26.1.2-0.2.0.jar'
+def earthLoreJar = resolveDepJar('earth-lore-neoforge-26.1.2-0.2.1.jar', [
+    'libs/earth-lore-neoforge-26.1.2-0.2.1.jar',
+    '../../xxsx-mc-earth-lore/neoforge-26.1.2/build/libs/earth-lore-neoforge-26.1.2-0.2.1.jar',
+    '/app/applet/deliverables/earth-lore-neoforge-26.1.2-0.2.1.jar'
 ])
 
 def earthCoreJar = resolveDepJar('earth-core-neoforge-26.1.2-0.3.0.jar', [
@@ -113,4 +113,17 @@ jar {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// Compile-only Inventory Profiles Next (IPN) API stubs (NEVER packaged into output mod JAR)
+sourceSets {
+    ipnApi {
+        java.srcDir 'src/ipnApi/java'
+    }
+}
+
+dependencies {
+    compileOnly sourceSets.ipnApi.output
+    testCompileOnly sourceSets.ipnApi.output
+    testRuntimeOnly sourceSets.ipnApi.output
 }

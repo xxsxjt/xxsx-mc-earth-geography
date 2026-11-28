@@ -1,5 +1,7 @@
 package com.xxsx.earth.geography.client;
 
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+
 import com.xxsx.earth.geography.EarthGeography;
 import com.xxsx.earth.geography.GeoMenus;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,6 +26,7 @@ public final class EarthGeographyClient {
         event.register(EarthGeography.SURVEY_TABLE_MENU.get(), SurveyTableScreen::new);
     }
 
+    @IPNPlayerSideOnly
     public static final class SurveyTableScreen extends AbstractContainerScreen<GeoMenus.SurveyTableMenu> {
         public SurveyTableScreen(GeoMenus.SurveyTableMenu menu, Inventory inv, Component title) {
             super(menu, inv, title);

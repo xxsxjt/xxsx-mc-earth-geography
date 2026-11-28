@@ -1,5 +1,7 @@
 package com.xxsx.earth.geography;
 
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -18,6 +20,7 @@ public final class GeoMenus {
     private GeoMenus() {
     }
 
+    @IPNPlayerSideOnly
     public static final class SurveyTableMenu extends AbstractContainerMenu {
         private final Container container;
         private final BlockPos pos;
