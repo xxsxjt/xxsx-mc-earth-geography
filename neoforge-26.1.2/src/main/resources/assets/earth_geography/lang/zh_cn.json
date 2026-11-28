@@ -121,5 +121,20 @@
   "lore.earth_geography.geo.metallogenic_provinces": "成矿地质省与找矿预测",
   "lore.earth_geography.geo.metallogenic_provinces.desc": "结合岩性省、围岩晕、岩芯与地震剖面，在测绘台编制矿产勘探详图指导规模化采矿。",
   "lore.earth_geography.geo.physical_geography_synthesis": "自然地理系统综合",
-  "lore.earth_geography.geo.physical_geography_synthesis.desc": "贯通岩石圈、大气圈、水圈与土壤圈的综合地理认知，为生命科学与现代工程提供环境底座。"
+  "lore.earth_geography.geo.physical_geography_synthesis.desc": "贯通岩石圈、大气圈、水圈与土壤圈的综合地理认知，为生命科学与现代工程提供环境底座。",
+  "item.earth_geography.geology_hammer": "地质锤",
+  "item.earth_geography.deposit_scanner": "动态矿床探测仪",
+  "item.earth_geography.field_handbook": "野外地质勘测手册",
+  "tooltip.earth_geography.geology_hammer": "专业地质勘探锤：测定矿床品位与剩余储量",
+  "tooltip.earth_geography.geology_hammer_use": "右键矿床采集岩芯样本；右键普通岩层探测邻近深层矿脉距离",
+  "tooltip.earth_geography.deposit_scanner": "原版定位图风格动态矿脉雷达（半径 48 格）",
+  "tooltip.earth_geography.deposit_scanner_use": "右键扫描地形高程与地下矿体分布，实时显示玩家朝向与矿脉坐标",
+  "tooltip.earth_geography.field_handbook": "综合野外地理、气候与地层勘测图鉴",
+  "tooltip.earth_geography.field_handbook_use": "右键打开多页手册：查看实时地层剖面、气候气压与勘探流程",
+  "msg.earth_geography.hammer_deposit_assay": "[地质锤] %s · 矿族:%s · 剩余储量 %d/%d · 品位 ×%s（已采集岩芯）",
+  "msg.earth_geography.hammer_rock_hint": "[地质锤] 基底岩性：%s · 探测到邻近矿体（距离约 %d 格，高差 %+d 格）",
+  "msg.earth_geography.hammer_rock_plain": "[地质锤] 基底岩性：%s · 32 格内未见显著矿化异常",
+  "screen.earth_geography.radar_map.title": "矿床动态定位雷达图",
+  "screen.earth_geography.radar_map.rescan": "重新扫描",
+  "screen.earth_geography.field_handbook.title": "野外地质勘测手册"
 }

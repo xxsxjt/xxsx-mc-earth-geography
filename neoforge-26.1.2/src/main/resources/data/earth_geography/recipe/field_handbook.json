@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:compass",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "earth_geography:field_handbook",
+    "count": 1
+  }
+}

@@ -698,6 +698,7 @@ public final class GeoItems {
                             d.reserve()
                     ).withStyle(ChatFormatting.GOLD));
                 }
+                GeoNetworking.sendRadarScan(sp);
                 level.playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.7F, 0.95F);
             }
             return InteractionResult.SUCCESS;
@@ -718,6 +719,124 @@ public final class GeoItems {
                         d.reserve()
                 ).withStyle(ChatFormatting.GOLD));
             }
+        }
+    }
+
+    public static final class GeologyHammerItem extends Item {
+        public GeologyHammerItem(Properties props) {
+            super(props);
+        }
+
+        @Override
+        public InteractionResult useOn(UseOnContext ctx) {
+            Level level = ctx.getLevel();
+            Player player = ctx.getPlayer();
+            if (player == null) return InteractionResult.PASS;
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                BlockPos pos = ctx.getClickedPos();
+                BlockState state = level.getBlockState(pos);
+                ItemStack hammer = ctx.getItemInHand();
+                EquipmentSlot slot = ctx.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+                if (state.getBlock() instanceof com.xxsx.earth.core.DepositBlock db) {
+                    com.xxsx.earth.core.DepositSpec spec = db.spec();
+                    int reserve = spec.defaultReserve();
+                    int init = spec.defaultReserve();
+                    if (level.getBlockEntity(pos) instanceof com.xxsx.earth.core.DepositBlockEntity dbe) {
+                        reserve = dbe.reserve();
+                        init = dbe.initialReserve();
+                    }
+                    sp.sendSystemMessage(Component.translatable(
+                            "msg.earth_geography.hammer_deposit_assay",
+                            db.getName().getString(), spec.mineralFamily(), reserve, init,
+                            String.format("%.2f", spec.gradeFactor())
+                    ).withStyle(ChatFormatting.GOLD));
+                    ItemStack sample = new ItemStack(EarthGeography.CORE_SAMPLE.get());
+                    EarthGeographyApi.EnvironmentSnapshot env = EarthGeographyApi.sampleEnvironment(level, pos);
+                    sample.set(EarthGeography.CORE_SAMPLE_DATA.get(), new GeoComponents.CoreSampleData(
+                            true, pos.getX(), pos.getY(), pos.getZ(), 1,
+                            env.lithology().slug(),
+                            db.spec().mineralFamily(),
+                            db.spec().id(),
+                            reserve,
+                            (int) Math.round(env.tectonicResonance() * 100.0D)
+                    ));
+                    if (!sp.getInventory().add(sample)) sp.drop(sample, false);
+                    hammer.hurtAndBreak(1, sp, slot);
+                    level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.9F, 1.15F);
+                } else {
+                    EarthGeographyApi.EnvironmentSnapshot snap = EarthGeographyApi.sampleEnvironment(level, pos);
+                    var nearest = com.xxsx.earth.core.api.v1.EarthCoreApi.geology().findNearestDeposit(level, pos, 32);
+                    if (nearest.isPresent()) {
+                        var info = nearest.get();
+                        int dist = (int) Math.round(Math.sqrt(info.center().distSqr(pos)));
+                        sp.sendSystemMessage(Component.translatable(
+                                "msg.earth_geography.hammer_rock_hint",
+                                Component.translatable(snap.lithology().translationKey()),
+                                dist, info.center().getY() - pos.getY()
+                        ).withStyle(ChatFormatting.AQUA));
+                    } else {
+                        sp.sendSystemMessage(Component.translatable(
+                                "msg.earth_geography.hammer_rock_plain",
+                                Component.translatable(snap.lithology().translationKey())
+                        ).withStyle(ChatFormatting.GRAY));
+                    }
+                    hammer.hurtAndBreak(1, sp, slot);
+                    level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.7F, 0.95F);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+            out.accept(Component.translatable("tooltip.earth_geography.geology_hammer").withStyle(ChatFormatting.GRAY));
+            out.accept(Component.translatable("tooltip.earth_geography.geology_hammer_use").withStyle(ChatFormatting.DARK_AQUA));
+        }
+    }
+
+    public static final class DepositScannerItem extends Item {
+        public DepositScannerItem(Properties props) {
+            super(props);
+        }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                GeoNetworking.sendRadarScan(sp);
+                EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+                stack.hurtAndBreak(1, sp, slot);
+                sp.getCooldowns().addCooldown(stack, 20);
+                level.playSound(null, sp.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.7F, 1.15F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+            out.accept(Component.translatable("tooltip.earth_geography.deposit_scanner").withStyle(ChatFormatting.GRAY));
+            out.accept(Component.translatable("tooltip.earth_geography.deposit_scanner_use").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    public static final class FieldHandbookItem extends Item {
+        public FieldHandbookItem(Properties props) {
+            super(props);
+        }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                GeoNetworking.sendFieldHandbook(sp);
+                level.playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.85F, 1.0F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+            out.accept(Component.translatable("tooltip.earth_geography.field_handbook").withStyle(ChatFormatting.GRAY));
+            out.accept(Component.translatable("tooltip.earth_geography.field_handbook_use").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 }

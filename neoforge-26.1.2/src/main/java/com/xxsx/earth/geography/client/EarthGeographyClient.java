@@ -1,29 +1,53 @@
 package com.xxsx.earth.geography.client;
 
-import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
-
 import com.xxsx.earth.geography.EarthGeography;
 import com.xxsx.earth.geography.GeoMenus;
+import com.xxsx.earth.geography.GeoNetworking;
+import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 
 /**
- * Client-side screen registration for Earth: Geography (Vanilla+ cartography desk aesthetic).
+ * Client-side screens & payload handlers for Earth: Geography:
+ * - SurveyTableScreen (@IPNPlayerSideOnly Vanilla+ drafting table)
+ * - DepositRadarMapScreen (Vanilla Filled Locator Map style dynamic deposit map)
+ * - FieldHandbookScreen (Multi-page geology & climate field manual)
  */
 public final class EarthGeographyClient {
-    private EarthGeographyClient() {
-    }
+    private EarthGeographyClient() {}
 
     public static void register(IEventBus modBus) {
         modBus.addListener(EarthGeographyClient::registerScreens);
+        modBus.addListener(EarthGeographyClient::registerPayloads);
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(EarthGeography.SURVEY_TABLE_MENU.get(), SurveyTableScreen::new);
+    }
+
+    private static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(GeoNetworking.DepositRadarScanPayload.TYPE, EarthGeographyClient::handleRadarScan);
+        event.register(GeoNetworking.FieldHandbookPayload.TYPE, EarthGeographyClient::handleFieldHandbook);
+    }
+
+    private static void handleRadarScan(GeoNetworking.DepositRadarScanPayload payload, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> Minecraft.getInstance().setScreen(new DepositRadarMapScreen(payload)));
+    }
+
+    private static void handleFieldHandbook(GeoNetworking.FieldHandbookPayload payload, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> Minecraft.getInstance().setScreen(new FieldHandbookScreen(payload)));
     }
 
     @IPNPlayerSideOnly
@@ -35,15 +59,12 @@ public final class EarthGeographyClient {
         @Override
         public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
             super.extractBackground(g, mouseX, mouseY, delta);
-            // Warm oak & parchment Vanilla+ drafting table frame
             g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF6B5337);
             g.fill(leftPos + 2, topPos + 2, leftPos + imageWidth - 2, topPos + imageHeight - 2, 0xFFD9CDB4);
             g.fill(leftPos + 6, topPos + 18, leftPos + imageWidth - 6, topPos + 72, 0xFFEAE1CE);
-            // Slot wells (sample, paper, drafted output)
             drawSlotWell(g, leftPos + 33, topPos + 33);
             drawSlotWell(g, leftPos + 69, topPos + 33);
             drawSlotWell(g, leftPos + 127, topPos + 33);
-            // Plus & arrow accents
             g.fill(leftPos + 57, topPos + 41, leftPos + 63, topPos + 43, 0xFF6B5337);
             g.fill(leftPos + 59, topPos + 39, leftPos + 61, topPos + 45, 0xFF6B5337);
             g.fill(leftPos + 96, topPos + 41, leftPos + 116, topPos + 43, 0xFF5D7652);
@@ -53,6 +74,249 @@ public final class EarthGeographyClient {
         private static void drawSlotWell(GuiGraphicsExtractor g, int x, int y) {
             g.fill(x, y, x + 18, y + 18, 0xFF7D6E55);
             g.fill(x + 1, y + 1, x + 17, y + 17, 0xFFC5B89E);
+        }
+    }
+
+    /**
+     * Vanilla Filled Locator Map style dynamic mineral deposit map.
+     * Renders live terrain contours, N/S/E/W compass, pulsing mineral markers with hover info,
+     * and real-time player facing indicator.
+     */
+    public static final class DepositRadarMapScreen extends Screen {
+        private static final int CELL_PX = 6;
+        private static final int MAP_SIZE = GeoNetworking.MAP_GRID * CELL_PX; // 150x150
+        private final GeoNetworking.DepositRadarScanPayload data;
+
+        public DepositRadarMapScreen(GeoNetworking.DepositRadarScanPayload data) {
+            super(Component.translatable("screen.earth_geography.radar_map.title"));
+            this.data = data;
+        }
+
+        @Override
+        protected void init() {
+            int panelW = 322;
+            int panelH = 212;
+            int left = (width - panelW) / 2;
+            int top = (height - panelH) / 2;
+            addRenderableWidget(Button.builder(Component.translatable("screen.earth_geography.radar_map.rescan"),
+                            b -> ClientPacketDistributor.sendToServer(new GeoNetworking.RequestRadarRescanPayload(0)))
+                    .bounds(left + 176, top + panelH - 28, 66, 18)
+                    .build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
+                    .bounds(left + 248, top + panelH - 28, 60, 18)
+                    .build());
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            g.fill(0, 0, width, height, 0x99000000);
+            int panelW = 322;
+            int panelH = 212;
+            int left = (width - panelW) / 2;
+            int top = (height - panelH) / 2;
+
+            // Vanilla Cartography Parchment Frame
+            g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF4A3722);
+            g.fill(left, top, left + panelW, top + panelH, 0xFFD9C9A6);
+            g.fill(left + 3, top + 3, left + panelW - 3, top + panelH - 3, 0xFFEAE0C7);
+
+            // Header
+            g.text(font, title, left + 12, top + 9, 0xFF3A2916, false);
+            g.text(font, Component.literal(String.format("中心 (%d, %d, %d) · 半径 %dm",
+                    data.originX(), data.originY(), data.originZ(), data.radiusBlocks())),
+                    left + 12, top + 21, 0xFF6B5439, false);
+
+            // Locator Map canvas (left side)
+            int mapX = left + 12;
+            int mapY = top + 36;
+            g.fill(mapX - 2, mapY - 2, mapX + MAP_SIZE + 2, mapY + MAP_SIZE + 2, 0xFF5D462D);
+            List<Integer> colors = data.terrainColors();
+            for (int gz = 0; gz < GeoNetworking.MAP_GRID; gz++) {
+                for (int gx = 0; gx < GeoNetworking.MAP_GRID; gx++) {
+                    int idx = gz * GeoNetworking.MAP_GRID + gx;
+                    int col = idx < colors.size() ? colors.get(idx) : 0xFFC9BA95;
+                    int px = mapX + gx * CELL_PX;
+                    int py = mapY + gz * CELL_PX;
+                    g.fill(px, py, px + CELL_PX, py + CELL_PX, col);
+                }
+            }
+
+            // Subtle coordinate grid + crosshair
+            int midX = mapX + MAP_SIZE / 2;
+            int midY = mapY + MAP_SIZE / 2;
+            for (int step = 30; step < MAP_SIZE; step += 30) {
+                g.fill(mapX + step, mapY, mapX + step + 1, mapY + MAP_SIZE, 0x26291D10);
+                g.fill(mapX, mapY + step, mapX + MAP_SIZE, mapY + step + 1, 0x26291D10);
+            }
+
+            // Compass labels (N/S/W/E)
+            g.text(font, "N", midX - 3, mapY + 3, 0xFF2B1C0E, false);
+            g.text(font, "S", midX - 3, mapY + MAP_SIZE - 10, 0xFF2B1C0E, false);
+            g.text(font, "W", mapX + 3, midY - 4, 0xFF2B1C0E, false);
+            g.text(font, "E", mapX + MAP_SIZE - 9, midY - 4, 0xFF2B1C0E, false);
+
+            // Mineral deposit markers
+            GeoNetworking.DepositMarker hovered = null;
+            float spanBlocks = GeoNetworking.MAP_GRID * GeoNetworking.MAP_STEP;
+            long pulse = (System.currentTimeMillis() / 350L) % 2L;
+            for (GeoNetworking.DepositMarker m : data.markers()) {
+                float nx = (m.x() - data.originX()) / spanBlocks + 0.5F;
+                float nz = (m.z() - data.originZ()) / spanBlocks + 0.5F;
+                if (nx < 0.02F || nx > 0.98F || nz < 0.02F || nz > 0.98F) continue;
+                int mx = mapX + Math.round(nx * MAP_SIZE);
+                int my = mapY + Math.round(nz * MAP_SIZE);
+                int r = pulse == 0 ? 3 : 2;
+                g.fill(mx - r - 1, my - r - 1, mx + r + 2, my + r + 2, 0xCC1E160D);
+                g.fill(mx - r, my - r, mx + r + 1, my + r + 1, m.colorArgb());
+                if (Math.abs(mouseX - mx) <= 5 && Math.abs(mouseY - my) <= 5) {
+                    hovered = m;
+                }
+            }
+
+            // Live Player Locator Arrow at map center (rotates with player yaw!)
+            float liveYaw = (minecraft != null && minecraft.player != null) ? minecraft.player.getYRot() : data.playerYaw();
+            float rad = (liveYaw + 90.0F) * Mth.DEG_TO_RAD;
+            int tipX = midX + Math.round(Mth.cos(rad) * 6.0F);
+            int tipY = midY + Math.round(Mth.sin(rad) * 6.0F);
+            g.fill(midX - 3, midY - 3, midX + 4, midY + 4, 0xFF1A1A1A);
+            g.fill(midX - 2, midY - 2, midX + 3, midY + 3, 0xFFFFFFFF);
+            g.fill(tipX - 2, tipY - 2, tipX + 3, tipY + 3, 0xFFE53935);
+
+            // Right-hand Deposit List Panel
+            int listX = left + 174;
+            int listY = top + 36;
+            int listW = 136;
+            int listH = 140;
+            g.fill(listX, listY, listX + listW, listY + listH, 0xFFDCCEA8);
+            g.outline(listX, listY, listW, listH, 0xFF8C7553);
+            g.text(font, Component.literal("已探明矿脉 (" + data.markers().size() + ")"), listX + 6, listY + 6, 0xFF3A2916, false);
+
+            int rowY = listY + 20;
+            int shown = Math.min(7, data.markers().size());
+            if (shown == 0) {
+                g.text(font, Component.literal("48格内未探测到矿体"), listX + 6, rowY + 6, 0xFF7A6346, false);
+                g.text(font, Component.literal("请移动至新区块重扫"), listX + 6, rowY + 18, 0xFF7A6346, false);
+            } else {
+                for (int i = 0; i < shown; i++) {
+                    GeoNetworking.DepositMarker m = data.markers().get(i);
+                    int dy = m.y() - data.originY();
+                    String depth = dy < 0 ? ("↓" + (-dy)) : ("↑" + dy);
+                    g.fill(listX + 6, rowY + 2, listX + 12, rowY + 8, m.colorArgb());
+                    String name = m.label().length() > 7 ? m.label().substring(0, 7) : m.label();
+                    g.text(font, Component.literal(name + " " + depth + "m"), listX + 15, rowY + 1, 0xFF2D2013, false);
+                    rowY += 16;
+                }
+            }
+
+            // Footer hint
+            g.text(font, Component.literal("群系: " + data.biomeName() + " · 悬停色点看坐标"),
+                    left + 12, top + panelH - 18, 0xFF6B5439, false);
+
+            super.extractRenderState(g, mouseX, mouseY, delta);
+
+            // Hover detail box
+            if (hovered != null) {
+                int bx = Math.min(width - 148, mouseX + 8);
+                int by = Math.max(8, mouseY - 38);
+                g.fill(bx, by, bx + 142, by + 38, 0xEE1F1A14);
+                g.outline(bx, by, 142, 38, hovered.colorArgb());
+                g.text(font, Component.literal(hovered.label()), bx + 5, by + 4, 0xFFFFE082, false);
+                g.text(font, Component.literal(String.format("坐标: %d, %d, %d", hovered.x(), hovered.y(), hovered.z())), bx + 5, by + 15, 0xFFEAE0C7, false);
+                g.text(font, Component.literal(String.format("矿族: %s · 储量: %d", hovered.family(), hovered.reserve())), bx + 5, by + 26, 0xFFA5D6A7, false);
+            }
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+    }
+
+    /**
+     * Multi-page interactive Field Geology & Climate Handbook screen.
+     */
+    public static final class FieldHandbookScreen extends Screen {
+        private final GeoNetworking.FieldHandbookPayload data;
+        private int page = 0;
+
+        public FieldHandbookScreen(GeoNetworking.FieldHandbookPayload data) {
+            super(Component.translatable("screen.earth_geography.field_handbook.title"));
+            this.data = data;
+        }
+
+        @Override
+        protected void init() {
+            int panelW = 290;
+            int panelH = 196;
+            int left = (width - panelW) / 2;
+            int top = (height - panelH) / 2;
+            addRenderableWidget(Button.builder(Component.literal("地貌剖面"), b -> page = 0)
+                    .bounds(left + 12, top + panelH - 26, 72, 18)
+                    .build());
+            addRenderableWidget(Button.builder(Component.literal("勘探指南"), b -> page = 1)
+                    .bounds(left + 90, top + panelH - 26, 72, 18)
+                    .build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
+                    .bounds(left + panelW - 72, top + panelH - 26, 60, 18)
+                    .build());
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            g.fill(0, 0, width, height, 0x99000000);
+            int panelW = 290;
+            int panelH = 196;
+            int left = (width - panelW) / 2;
+            int top = (height - panelH) / 2;
+
+            g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF4A3722);
+            g.fill(left, top, left + panelW, top + panelH, 0xFFD9C9A6);
+            g.fill(left + 3, top + 3, left + panelW - 3, top + panelH - 3, 0xFFF0E7D2);
+
+            g.text(font, title, left + 12, top + 10, 0xFF3A2916, false);
+            g.fill(left + 10, top + 23, left + panelW - 10, top + 24, 0xFF9C8460);
+
+            int y = top + 32;
+            if (page == 0) {
+                g.text(font, Component.literal("【区域气候与岩层实时剖面】"), left + 12, y, 0xFF5D4023, false);
+                y += 16;
+                g.text(font, Component.literal(String.format("坐标: (%d, %d, %d) · 群系: %s",
+                        data.x(), data.y(), data.z(), data.biomeName())), left + 14, y, 0xFF2E2216, false);
+                y += 14;
+                g.text(font, Component.literal("气候带: ").append(Component.translatable(data.climateKey()))
+                        .append(String.format(" · 湿度 %d%%", data.humidityPct())), left + 14, y, 0xFF2E2216, false);
+                y += 14;
+                g.text(font, Component.literal(String.format("环境温度: %.1f °C (%.1f K) · 气压 %.1f kPa",
+                        data.tempCelsius(), data.tempCelsius() + 273.15F, data.pressureKpa())), left + 14, y, 0xFF2E2216, false);
+                y += 14;
+                g.text(font, Component.literal("基底岩性: ").append(Component.translatable(data.lithologyKey())),
+                        left + 14, y, 0xFF2E2216, false);
+                y += 18;
+                g.text(font, Component.literal("【周围 40 格矿床勘探记录】(" + data.nearbyDeposits() + " 处)"),
+                        left + 12, y, 0xFF5D4023, false);
+                y += 14;
+                g.text(font, Component.literal(data.nearestSummary()), left + 14, y, 0xFF355E3B, false);
+            } else {
+                g.text(font, Component.literal("【硬核地球 · 地质勘探标准流程】"), left + 12, y, 0xFF5D4023, false);
+                y += 16;
+                g.text(font, Component.literal("1. 原版零散矿石已替换为集中复合矿脉（32 类矿床）"), left + 14, y, 0xFF2E2216, false);
+                y += 14;
+                g.text(font, Component.literal("2. 动态矿床探测仪：右键展开定位雷达图查看地下矿体"), left + 14, y, 0xFF2E2216, false);
+                y += 14;
+                g.text(font, Component.literal("3. 地质锤：右键矿床测定品位储量并采集岩芯样本"), left + 14, y, 0xFF2E2216, false);
+                y += 14;
+                g.text(font, Component.literal("4. 震源夯击器 / 岩芯钻机：深层探测伴生矿与埋深"), left + 14, y, 0xFF2E2216, false);
+                y += 14;
+                g.text(font, Component.literal("5. 勘测制图台：将样本汇总为矿脉定位图与地质报告"), left + 14, y, 0xFF2E2216, false);
+                y += 16;
+                g.text(font, Component.literal("提示：所有工具均可在 JEI 查看合成表。"), left + 14, y, 0xFF6B5439, false);
+            }
+            super.extractRenderState(g, mouseX, mouseY, delta);
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
         }
     }
 }

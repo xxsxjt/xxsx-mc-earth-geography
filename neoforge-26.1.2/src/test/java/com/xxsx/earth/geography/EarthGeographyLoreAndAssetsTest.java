@@ -67,7 +67,7 @@ class EarthGeographyLoreAndAssetsTest {
                 "barometer_altimeter", "hygrometer_thermometer", "surveyor_sextant", "geological_compass",
                 "core_drill", "soil_auger", "core_sample", "soil_sample",
                 "geological_report", "climate_atlas_scroll", "field_barograph_paper", "mineral_specimen_case",
-                "seismic_thumper", "seismic_profile_strip", "mineral_prospect_map"
+                "seismic_thumper", "seismic_profile_strip", "mineral_prospect_map", "geology_hammer", "deposit_scanner", "field_handbook"
         );
         for (String item : items) {
             assertTrue(Files.exists(assets.resolve("items/" + item + ".json")), "Missing item def: " + item);
@@ -90,6 +90,10 @@ class EarthGeographyLoreAndAssetsTest {
         assertTrue(Files.exists(data.resolve("worldgen/configured_feature/composite_lode.json")));
         assertTrue(Files.exists(data.resolve("worldgen/placed_feature/composite_lode.json")));
         assertTrue(Files.exists(data.resolve("neoforge/biome_modifier/add_composite_lodes.json")));
+        assertTrue(Files.exists(data.resolve("neoforge/biome_modifier/remove_vanilla_scattered_ores.json")));
+        assertTrue(Files.exists(data.resolve("recipe/geology_hammer.json")));
+        assertTrue(Files.exists(data.resolve("recipe/deposit_scanner.json")));
+        assertTrue(Files.exists(data.resolve("recipe/field_handbook.json")));
 
         // Verify Earth Series AGPL-3.0-only license consistency
         String modsToml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8);

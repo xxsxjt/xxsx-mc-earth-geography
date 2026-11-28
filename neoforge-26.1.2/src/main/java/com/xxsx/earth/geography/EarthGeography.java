@@ -171,6 +171,12 @@ public final class EarthGeography {
             regItem("seismic_profile_strip", GeoItems.SeismicProfileStripItem::new,
                     p -> p.stacksTo(16).component(SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY));
 
+    public static final DeferredItem<GeoItems.GeologyHammerItem> GEOLOGY_HAMMER =
+            regItem("geology_hammer", GeoItems.GeologyHammerItem::new, p -> p.stacksTo(1).durability(256));
+    public static final DeferredItem<GeoItems.DepositScannerItem> DEPOSIT_SCANNER =
+            regItem("deposit_scanner", GeoItems.DepositScannerItem::new, p -> p.stacksTo(1).durability(128));
+    public static final DeferredItem<GeoItems.FieldHandbookItem> FIELD_HANDBOOK =
+            regItem("field_handbook", GeoItems.FieldHandbookItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<GeoItems.MineralProspectMapItem> MINERAL_PROSPECT_MAP =
             regItem("mineral_prospect_map", GeoItems.MineralProspectMapItem::new,
                     p -> p.stacksTo(1).component(SEISMIC_PROFILE_DATA.get(), GeoComponents.SeismicProfileData.EMPTY));
@@ -195,11 +201,12 @@ public final class EarthGeography {
         MENUS.register(modBus);
         TABS.register(modBus);
         FEATURES.register(modBus);
+        modBus.addListener(GeoNetworking::registerPayloads);
         GeoRuntimeSelfTest.registerIfEnabled();
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             EarthGeographyClient.register(modBus);
         }
-        LOGGER.info("[earth_geography] loaded v0.3.0 (15 items, 5 blocks, 12 lore nodes, CompositeLodeFeature, EarthGeographyApi v2)");
+        LOGGER.info("[earth_geography] loaded v0.4.0 (18 items incl. dynamic deposit radar map & field handbook GUI, vanilla ore replacement, CompositeLodeFeature)");
     }
 
     public static Identifier id(String path) {

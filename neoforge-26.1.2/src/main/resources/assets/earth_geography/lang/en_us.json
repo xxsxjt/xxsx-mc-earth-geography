@@ -121,5 +121,20 @@
   "lore.earth_geography.geo.metallogenic_provinces": "Metallogenic Provinces & Forecasting",
   "lore.earth_geography.geo.metallogenic_provinces.desc": "Correlate lithology provinces, alteration halos, cores, and seismic profiles into actionable prospecting maps.",
   "lore.earth_geography.geo.physical_geography_synthesis": "Physical Geography Synthesis",
-  "lore.earth_geography.geo.physical_geography_synthesis.desc": "Unify lithosphere, atmosphere, hydrosphere, and pedosphere models for downstream sciences."
+  "lore.earth_geography.geo.physical_geography_synthesis.desc": "Unify lithosphere, atmosphere, hydrosphere, and pedosphere models for downstream sciences.",
+  "item.earth_geography.geology_hammer": "Geology Hammer",
+  "item.earth_geography.deposit_scanner": "Dynamic Deposit Radar Scanner",
+  "item.earth_geography.field_handbook": "Field Geology Handbook",
+  "tooltip.earth_geography.geology_hammer": "Field assay hammer for mineral deposits and bedrock strata",
+  "tooltip.earth_geography.geology_hammer_use": "Right-click deposit to assay grade & extract core sample; right-click stone for nearby lode hint",
+  "tooltip.earth_geography.deposit_scanner": "Vanilla locator-map style dynamic deposit radar (48m radius)",
+  "tooltip.earth_geography.deposit_scanner_use": "Right-click to render live terrain contours, deposit markers, and facing arrow",
+  "tooltip.earth_geography.field_handbook": "Interactive field geology, climate, and strata compendium",
+  "tooltip.earth_geography.field_handbook_use": "Right-click to open multi-page live terrain profile and prospecting guide",
+  "msg.earth_geography.hammer_deposit_assay": "[Hammer] %s · Family:%s · Reserve %d/%d · Grade x%s (Core extracted)",
+  "msg.earth_geography.hammer_rock_hint": "[Hammer] Host rock: %s · Nearby deposit detected (~%dm, dY %+d)",
+  "msg.earth_geography.hammer_rock_plain": "[Hammer] Host rock: %s · No major mineralization within 32m",
+  "screen.earth_geography.radar_map.title": "Dynamic Deposit Locator Map",
+  "screen.earth_geography.radar_map.rescan": "Rescan",
+  "screen.earth_geography.field_handbook.title": "Field Geology Handbook"
 }
