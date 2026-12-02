@@ -201,12 +201,13 @@ public final class EarthGeography {
         MENUS.register(modBus);
         TABS.register(modBus);
         FEATURES.register(modBus);
+        GeoEnergyBridge.register();
         modBus.addListener(GeoNetworking::registerPayloads);
         GeoRuntimeSelfTest.registerIfEnabled();
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             EarthGeographyClient.register(modBus);
         }
-        LOGGER.info("[earth_geography] loaded v0.4.0 (18 items incl. dynamic deposit radar map & field handbook GUI, vanilla ore replacement, CompositeLodeFeature)");
+        LOGGER.info("[earth_geography] loaded v0.4.2 (18 items incl. dynamic deposit radar map & field handbook GUI, vanilla ore replacement, CompositeLodeFeature)");
     }
 
     public static Identifier id(String path) {
