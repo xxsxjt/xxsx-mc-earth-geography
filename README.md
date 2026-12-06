@@ -1,15 +1,27 @@
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 # Earth: Geography (`earth_geography`)
 
-地球系列 **自然地理、野外勘探与测绘学** 独立学科附属模组（NeoForge `26.1.2` / JDK `25`）。
+Standalone **physical geography, field prospecting, and cartography** discipline mod for the Earth series (Minecraft `26.1.2` / NeoForge `26.1.2.124` / JDK `25` / `AGPL-3.0-only`).
 
-## 核心特性（v0.2.0）
-- **真实三维复合矿脉世界生成器（`earth_geography:composite_lode`）**：落实原版地球地质设计文档中的核心构想，按区域成矿岩性省生成 5 类真实三维同体复合矿体（分带磁铁矿透镜体、花岗热液铜金脉、深源金伯利岩筒、沉积煤/蒸发盐磷层、冲积锡石/铝土矿砂矿）——**主矿核 + 中外带品位分带 + 伴生矿 + 围岩蚀变晕在同一个三维空间结构内成型**，直接复用 `earth_core` 的真实有限储量矿床方块，无缝兼容地质锤、矿脉扫描仪、钻探机头与采石场。
-- **浅层地震勘探与露头标定闭环**：新增便携地震震源锤（探测 64 格内矿体三维形态、围岩晕与伴生预测并记录地震剖面纸带）、矿产勘探详图（测绘台编制）、地质露头标石堆（野外标定岩区与矿体埋深），以及岩芯钻探蚀变晕提示。
-- **跨模组自然地理 API（`EarthGeographyApi` v2）**：提供气温（℃）、湿度、露点、气压（kPa）、空气密度（kg/m³，供机械动力/航空学联动）、气候带、岩区、土壤肥力、地下水深、构造活跃度、矿体形态推断与浅层地震扫描接口。
-- **完整学识与实机自检**：15 件勘探物品 + 5 个功能方块 + 14 个配方 + 12 项 `earth_lore` 地理学识节点，通过 JUnit 5 单元测试与真实 NeoForge 26.1.2 服务端 9 项全量世界内自检。
+## Core Features (`v0.2.0`)
 
-## 构建方式
+- **True 3D Composite Ore Lode Worldgen (`earth_geography:composite_lode`)**: Generates 5 realistic 3D lithology-province composite deposits (zoned magnetite lenses, granitic hydrothermal Cu-Au veins, deep kimberlite pipes, sedimentary coal/evaporite-phosphate beds, alluvial cassiterite/bauxite placers) unifying primary cores, grade zones, associated minerals, and wall-rock alteration halos using `earth_core`'s finite-reserve ore blocks.
+- **Shallow Seismic Prospecting & Outcrop Calibration**: Portable seismic source hammer (64-block 3D morphology & halo scan onto paper strips), detailed mineral survey maps, field outcrop cairns, and drill-core alteration hints.
+- **Cross-Mod Geography API (`EarthGeographyApi` v2)**: Exposes temperature (°C), humidity, dew point, pressure (kPa), air density (kg/m³), climate zone, rock province, soil fertility, water table depth, tectonic activity, lode morphology inference, and seismic scanning.
+- **Content & Verification**: 15 prospecting items, 5 functional blocks, 14 recipes, and 12 `earth_lore` geography knowledge nodes, verified by JUnit 5 tests and 9 live NeoForge 26.1.2 in-world checks.
+
+## Build
+
 ```bash
 cd neoforge-26.1.2
 gradle build --no-daemon
 ```
+
+## Governance & Compliance
+
+- [NOTICE.md](./NOTICE.md) — Original authorship, public API/format references & non-affiliation notice
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — Contribution & bilingual documentation guidelines
+- [SECURITY.md](./SECURITY.md) — Security policy & issue reporting
+- [CHANGELOG.md](./CHANGELOG.md) — Version history
+- [LICENSE](./LICENSE) — GNU AGPLv3
