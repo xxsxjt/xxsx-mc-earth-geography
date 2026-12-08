@@ -20,11 +20,6 @@
   "block.earth_geography.survey_beacon": "测绘标桩",
   "block.earth_geography.core_sample_rack": "岩芯标本架",
   "block.earth_geography.outcrop_marker_cairn": "地质露头标石堆",
-  "item.earth_geography.survey_table": "地质测绘台",
-  "item.earth_geography.weather_station": "百叶箱气象站",
-  "item.earth_geography.survey_beacon": "测绘标桩",
-  "item.earth_geography.core_sample_rack": "岩芯标本架",
-  "item.earth_geography.outcrop_marker_cairn": "地质露头标石堆",
   "container.earth_geography.survey_table": "地质测绘台",
   "geo.earth_geography.climate.tropical": "热带湿润气候",
   "geo.earth_geography.climate.arid": "干旱荒漠气候",
@@ -136,5 +131,8 @@
   "msg.earth_geography.hammer_rock_plain": "[地质锤] 基底岩性：%s · 32 格内未见显著矿化异常",
   "screen.earth_geography.radar_map.title": "矿床动态定位雷达图",
   "screen.earth_geography.radar_map.rescan": "重新扫描",
-  "screen.earth_geography.field_handbook.title": "野外地质勘测手册"
+  "screen.earth_geography.field_handbook.title": "野外地质勘测手册",
+  "jei.earth_geography.category.survey": "地质勘测与图谱绘制",
+  "jei.earth_geography.info.survey_table": "将已采样的岩芯样本、土壤样本或地震剖面纸带与纸张/气压记录纸放入勘测制图台，即可绘制地质勘探报告、气候图谱卷轴或矿产勘探图。",
+  "jei.earth_geography.info.prospecting": "使用岩芯钻头采集岩芯样本、土壤取样钻采集土壤样本、地震震源锤采集地震剖面纸带；用矿床探测仪实时扫描三维复合矿脉，并放置勘测信标标记矿点。"
 }

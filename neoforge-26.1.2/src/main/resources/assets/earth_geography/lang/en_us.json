@@ -20,11 +20,6 @@
   "block.earth_geography.survey_beacon": "Survey Benchmark Beacon",
   "block.earth_geography.core_sample_rack": "Core Sample Rack",
   "block.earth_geography.outcrop_marker_cairn": "Geological Outcrop Cairn",
-  "item.earth_geography.survey_table": "Geological Survey Table",
-  "item.earth_geography.weather_station": "Stevenson Weather Station",
-  "item.earth_geography.survey_beacon": "Survey Benchmark Beacon",
-  "item.earth_geography.core_sample_rack": "Core Sample Rack",
-  "item.earth_geography.outcrop_marker_cairn": "Geological Outcrop Cairn",
   "container.earth_geography.survey_table": "Geological Survey Table",
   "geo.earth_geography.climate.tropical": "Tropical Humid",
   "geo.earth_geography.climate.arid": "Arid Desert",
@@ -136,5 +131,8 @@
   "msg.earth_geography.hammer_rock_plain": "[Hammer] Host rock: %s · No major mineralization within 32m",
   "screen.earth_geography.radar_map.title": "Dynamic Deposit Locator Map",
   "screen.earth_geography.radar_map.rescan": "Rescan",
-  "screen.earth_geography.field_handbook.title": "Field Geology Handbook"
+  "screen.earth_geography.field_handbook.title": "Field Geology Handbook",
+  "jei.earth_geography.category.survey": "Geological Survey & Chart Drafting",
+  "jei.earth_geography.info.survey_table": "Place a recorded Core Sample, Soil Sample, or Seismic Profile Strip with Paper or Barograph Paper on the Survey Table to draft a Geological Report, Climate Atlas Scroll, or Mineral Prospect Map.",
+  "jei.earth_geography.info.prospecting": "Use a Core Drill to extract Core Samples, a Soil Auger for Soil Samples, and a Seismic Thumper for Seismic Profile Strips; scan composite lodes live with a Deposit Scanner and mark sites with a Survey Beacon."
 }

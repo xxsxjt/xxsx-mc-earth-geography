@@ -7,7 +7,7 @@
   ],
   "key": {
     "C": "minecraft:copper_ingot",
-    "R": "minecraft:redstone_torch",
+    "R": "minecraft:copper_ingot_torch",
     "S": "#minecraft:wooden_fences"
   },
   "result": {

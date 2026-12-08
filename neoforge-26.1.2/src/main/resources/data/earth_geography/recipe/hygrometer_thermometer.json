@@ -8,7 +8,7 @@
   "key": {
     "G": "minecraft:glass",
     "I": "minecraft:iron_ingot",
-    "R": "minecraft:redstone"
+    "R": "minecraft:copper_ingot"
   },
   "result": {
     "id": "earth_geography:hygrometer_thermometer",
