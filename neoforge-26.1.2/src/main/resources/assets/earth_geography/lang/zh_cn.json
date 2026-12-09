@@ -134,5 +134,19 @@
   "screen.earth_geography.field_handbook.title": "野外地质勘测手册",
   "jei.earth_geography.category.survey": "地质勘测与图谱绘制",
   "jei.earth_geography.info.survey_table": "将已采样的岩芯样本、土壤样本或地震剖面纸带与纸张/气压记录纸放入勘测制图台，即可绘制地质勘探报告、气候图谱卷轴或矿产勘探图。",
-  "jei.earth_geography.info.prospecting": "使用岩芯钻头采集岩芯样本、土壤取样钻采集土壤样本、地震震源锤采集地震剖面纸带；用矿床探测仪实时扫描三维复合矿脉，并放置勘测信标标记矿点。"
+  "jei.earth_geography.info.prospecting": "使用岩芯钻头采集岩芯样本、土壤取样钻采集土壤样本、地震震源锤采集地震剖面纸带；用矿床探测仪实时扫描三维复合矿脉，并放置勘测信标标记矿点。",
+  "message.earth_geography.beacon_sonar_hit": "信标声呐锁定：探测到 %s，距离 %s 格（高度 Y=%s）！",
+  "message.earth_geography.beacon_sonar_empty": "信标声呐：10 格探测锥内未发现大型矿脉。",
+  "advancement.earth_geography.root.title": "大地勘测者",
+  "advancement.earth_geography.root.desc": "制作地质锤，开启岩层与矿脉勘探之路。",
+  "advancement.earth_geography.survey_table.title": "测绘制图桌",
+  "advancement.earth_geography.survey_table.desc": "建造测绘桌以绘制地形与找矿图。",
+  "advancement.earth_geography.core_sample_rack.title": "岩芯标本架",
+  "advancement.earth_geography.core_sample_rack.desc": "搭建岩芯架归档各层地质钻探样本。",
+  "advancement.earth_geography.weather_station.title": "百叶箱气象站",
+  "advancement.earth_geography.weather_station.desc": "竖立气象观测站监测气压与风向。",
+  "advancement.earth_geography.survey_beacon.title": "三角测量声呐",
+  "advancement.earth_geography.survey_beacon.desc": "架设勘测信标，右键即可声呐扫描地下矿脉。",
+  "advancement.earth_geography.master_geologist.title": "深地找矿专家",
+  "advancement.earth_geography.master_geologist.desc": "制作手持矿藏扫描仪。"
 }

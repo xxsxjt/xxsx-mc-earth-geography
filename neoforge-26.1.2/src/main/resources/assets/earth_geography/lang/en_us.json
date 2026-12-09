@@ -134,5 +134,19 @@
   "screen.earth_geography.field_handbook.title": "Field Geology Handbook",
   "jei.earth_geography.category.survey": "Geological Survey & Chart Drafting",
   "jei.earth_geography.info.survey_table": "Place a recorded Core Sample, Soil Sample, or Seismic Profile Strip with Paper or Barograph Paper on the Survey Table to draft a Geological Report, Climate Atlas Scroll, or Mineral Prospect Map.",
-  "jei.earth_geography.info.prospecting": "Use a Core Drill to extract Core Samples, a Soil Auger for Soil Samples, and a Seismic Thumper for Seismic Profile Strips; scan composite lodes live with a Deposit Scanner and mark sites with a Survey Beacon."
+  "jei.earth_geography.info.prospecting": "Use a Core Drill to extract Core Samples, a Soil Auger for Soil Samples, and a Seismic Thumper for Seismic Profile Strips; scan composite lodes live with a Deposit Scanner and mark sites with a Survey Beacon.",
+  "message.earth_geography.beacon_sonar_hit": "Beacon Sonar Lock: %s detected %s blocks away (Y=%s)!",
+  "message.earth_geography.beacon_sonar_empty": "Beacon Sonar: No major ore veins detected within 10-block scan cone.",
+  "advancement.earth_geography.root.title": "Earth Surveyor",
+  "advancement.earth_geography.root.desc": "Craft a Geology Hammer to begin strata prospecting.",
+  "advancement.earth_geography.survey_table.title": "Cartographer's Desk",
+  "advancement.earth_geography.survey_table.desc": "Build a Survey Table to draft topographic maps.",
+  "advancement.earth_geography.core_sample_rack.title": "Deep Strata Archive",
+  "advancement.earth_geography.core_sample_rack.desc": "Construct a Core Sample Rack to catalog rock cores.",
+  "advancement.earth_geography.weather_station.title": "Atmospheric Watch",
+  "advancement.earth_geography.weather_station.desc": "Erect a Stevenson Weather Station.",
+  "advancement.earth_geography.survey_beacon.title": "Triangulation Sonar",
+  "advancement.earth_geography.survey_beacon.desc": "Place a Survey Beacon to ping buried ore veins.",
+  "advancement.earth_geography.master_geologist.title": "Deep Deposit Master",
+  "advancement.earth_geography.master_geologist.desc": "Craft a handheld Deposit Scanner."
 }

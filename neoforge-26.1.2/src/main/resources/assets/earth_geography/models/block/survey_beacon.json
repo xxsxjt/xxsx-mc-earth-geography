@@ -1,98 +1,437 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "earth_geography:block/survey_beacon_side",
-    "beacon": "earth_geography:block/survey_beacon_side",
-    "top": "earth_geography:block/weather_station_top"
+    "iron": "minecraft:block/iron_block",
+    "copper": "minecraft:block/copper_block",
+    "glow": "minecraft:block/glowstone",
+    "dark": "minecraft:block/deepslate_tiles",
+    "particle": "minecraft:block/iron_block"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
   },
   "elements": [
     {
       "from": [
-        4,
+        3,
         0,
-        4
+        3
       ],
       "to": [
-        12,
+        13,
         2,
-        12
+        13
       ],
       "faces": {
-        "down": {
-          "texture": "#beacon"
-        },
-        "up": {
-          "texture": "#beacon"
-        },
         "north": {
-          "texture": "#beacon"
+          "texture": "#dark"
         },
         "south": {
-          "texture": "#beacon"
-        },
-        "west": {
-          "texture": "#beacon"
+          "texture": "#dark"
         },
         "east": {
-          "texture": "#beacon"
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
         }
       }
     },
     {
       "from": [
-        6,
+        4,
         2,
-        6
+        7.2
       ],
       "to": [
-        10,
-        14,
-        10
+        5.4,
+        11.5,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          4.7,
+          2,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        10.6,
+        2,
+        7.2
+      ],
+      "to": [
+        12,
+        11.5,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          11.3,
+          2,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        7.2,
+        2,
+        4
+      ],
+      "to": [
+        8.8,
+        11.5,
+        5.4
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          2,
+          4.7
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        7.2,
+        2,
+        10.6
+      ],
+      "to": [
+        8.8,
+        11.5,
+        12
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          2,
+          11.3
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        2,
+        7
+      ],
+      "to": [
+        9,
+        11.5,
+        9
       ],
       "faces": {
         "north": {
-          "texture": "#beacon"
+          "texture": "#copper"
         },
         "south": {
-          "texture": "#beacon"
-        },
-        "west": {
-          "texture": "#beacon"
+          "texture": "#copper"
         },
         "east": {
-          "texture": "#beacon"
+          "texture": "#copper"
+        },
+        "west": {
+          "texture": "#copper"
+        },
+        "up": {
+          "texture": "#copper"
+        },
+        "down": {
+          "texture": "#copper"
         }
       }
     },
     {
       "from": [
         5,
-        13,
+        11,
         5
       ],
       "to": [
         11,
-        16,
+        12.5,
         11
       ],
       "faces": {
-        "down": {
-          "texture": "#top"
-        },
-        "up": {
-          "texture": "#top"
-        },
         "north": {
-          "texture": "#beacon"
+          "texture": "#iron"
         },
         "south": {
-          "texture": "#beacon"
-        },
-        "west": {
-          "texture": "#beacon"
+          "texture": "#iron"
         },
         "east": {
-          "texture": "#beacon"
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        12.5,
+        6
+      ],
+      "to": [
+        10,
+        15.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glow"
+        },
+        "south": {
+          "texture": "#glow"
+        },
+        "east": {
+          "texture": "#glow"
+        },
+        "west": {
+          "texture": "#glow"
+        },
+        "up": {
+          "texture": "#glow"
+        },
+        "down": {
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        7.2,
+        15.5,
+        7.2
+      ],
+      "to": [
+        8.8,
+        16,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#copper"
+        },
+        "south": {
+          "texture": "#copper"
+        },
+        "east": {
+          "texture": "#copper"
+        },
+        "west": {
+          "texture": "#copper"
+        },
+        "up": {
+          "texture": "#copper"
+        },
+        "down": {
+          "texture": "#copper"
         }
       }
     }

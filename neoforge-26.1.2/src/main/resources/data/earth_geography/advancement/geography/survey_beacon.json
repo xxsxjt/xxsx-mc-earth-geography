@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_geography:survey_beacon"
+    },
+    "title": {
+      "translate": "advancement.earth_geography.survey_beacon.title"
+    },
+    "description": {
+      "translate": "advancement.earth_geography.survey_beacon.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_geography:survey_beacon"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_geography:geography/core_sample_rack"
+}

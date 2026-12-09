@@ -1,9 +1,115 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "earth_geography:block/outcrop_marker_cairn",
-    "stone": "earth_geography:block/outcrop_marker_cairn",
-    "brass": "earth_geography:block/survey_beacon_side"
+    "cobble": "minecraft:block/cobblestone",
+    "andesite": "minecraft:block/andesite",
+    "slate": "minecraft:block/deepslate",
+    "flag": "minecraft:block/red_wool",
+    "pole": "minecraft:block/oak_planks",
+    "particle": "minecraft:block/cobblestone"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
   },
   "elements": [
     {
@@ -14,91 +120,187 @@
       ],
       "to": [
         14,
-        5,
+        4,
         14
       ],
       "faces": {
-        "down": {
-          "texture": "#stone"
-        },
-        "up": {
-          "texture": "#stone"
-        },
         "north": {
-          "texture": "#stone"
+          "texture": "#cobble"
         },
         "south": {
-          "texture": "#stone"
-        },
-        "west": {
-          "texture": "#stone"
+          "texture": "#cobble"
         },
         "east": {
-          "texture": "#stone"
+          "texture": "#cobble"
+        },
+        "west": {
+          "texture": "#cobble"
+        },
+        "up": {
+          "texture": "#cobble"
+        },
+        "down": {
+          "texture": "#cobble"
         }
       }
     },
     {
       "from": [
+        3.5,
         4,
-        5,
-        4
+        3.5
       ],
       "to": [
-        12,
-        10,
-        12
+        12.5,
+        8,
+        12.5
       ],
       "faces": {
-        "down": {
-          "texture": "#stone"
-        },
-        "up": {
-          "texture": "#stone"
-        },
         "north": {
-          "texture": "#stone"
+          "texture": "#andesite"
         },
         "south": {
-          "texture": "#stone"
-        },
-        "west": {
-          "texture": "#stone"
+          "texture": "#andesite"
         },
         "east": {
-          "texture": "#stone"
+          "texture": "#andesite"
+        },
+        "west": {
+          "texture": "#andesite"
+        },
+        "up": {
+          "texture": "#andesite"
+        },
+        "down": {
+          "texture": "#andesite"
         }
       }
     },
     {
       "from": [
-        6,
-        10,
-        6
+        5,
+        8,
+        5
       ],
       "to": [
-        10,
-        14,
-        10
+        11,
+        11.5,
+        11
       ],
       "faces": {
-        "down": {
-          "texture": "#stone"
-        },
-        "up": {
-          "texture": "#brass"
-        },
         "north": {
-          "texture": "#stone"
+          "texture": "#slate"
         },
         "south": {
-          "texture": "#stone"
-        },
-        "west": {
-          "texture": "#stone"
+          "texture": "#slate"
         },
         "east": {
-          "texture": "#stone"
+          "texture": "#slate"
+        },
+        "west": {
+          "texture": "#slate"
+        },
+        "up": {
+          "texture": "#slate"
+        },
+        "down": {
+          "texture": "#slate"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        11.5,
+        6.5
+      ],
+      "to": [
+        9.5,
+        13,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cobble"
+        },
+        "south": {
+          "texture": "#cobble"
+        },
+        "east": {
+          "texture": "#cobble"
+        },
+        "west": {
+          "texture": "#cobble"
+        },
+        "up": {
+          "texture": "#cobble"
+        },
+        "down": {
+          "texture": "#cobble"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        12,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pole"
+        },
+        "south": {
+          "texture": "#pole"
+        },
+        "east": {
+          "texture": "#pole"
+        },
+        "west": {
+          "texture": "#pole"
+        },
+        "up": {
+          "texture": "#pole"
+        },
+        "down": {
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        13.5,
+        7.5
+      ],
+      "to": [
+        13,
+        15.8,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flag"
+        },
+        "south": {
+          "texture": "#flag"
+        },
+        "east": {
+          "texture": "#flag"
+        },
+        "west": {
+          "texture": "#flag"
+        },
+        "up": {
+          "texture": "#flag"
+        },
+        "down": {
+          "texture": "#flag"
         }
       }
     }

@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_geography:weather_station"
+    },
+    "title": {
+      "translate": "advancement.earth_geography.weather_station.title"
+    },
+    "description": {
+      "translate": "advancement.earth_geography.weather_station.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_geography:weather_station"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_geography:geography/survey_table"
+}

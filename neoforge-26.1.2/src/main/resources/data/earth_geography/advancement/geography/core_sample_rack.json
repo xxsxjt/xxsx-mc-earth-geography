@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_geography:core_sample_rack"
+    },
+    "title": {
+      "translate": "advancement.earth_geography.core_sample_rack.title"
+    },
+    "description": {
+      "translate": "advancement.earth_geography.core_sample_rack.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_geography:core_sample_rack"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_geography:geography/survey_table"
+}

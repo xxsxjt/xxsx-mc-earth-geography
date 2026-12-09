@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_geography:geology_hammer"
+    },
+    "title": {
+      "translate": "advancement.earth_geography.root.title"
+    },
+    "description": {
+      "translate": "advancement.earth_geography.root.desc"
+    },
+    "frame": "task",
+    "background": "minecraft:block/andesite",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_geography:geology_hammer"
+          }
+        ]
+      }
+    }
+  }
+}

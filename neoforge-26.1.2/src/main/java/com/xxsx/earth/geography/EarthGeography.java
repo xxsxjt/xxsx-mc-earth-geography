@@ -80,7 +80,7 @@ public final class EarthGeography {
     // ---- Blocks (5) ----
     public static final DeferredBlock<GeoBlocks.SurveyTableBlock> SURVEY_TABLE =
             regBlock("survey_table", GeoBlocks.SurveyTableBlock::new,
-                    p -> p.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+                    p -> p.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
 
     public static final DeferredBlock<GeoBlocks.WeatherStationBlock> WEATHER_STATION =
             regBlock("weather_station", GeoBlocks.WeatherStationBlock::new,
@@ -92,7 +92,7 @@ public final class EarthGeography {
 
     public static final DeferredBlock<GeoBlocks.CoreSampleRackBlock> CORE_SAMPLE_RACK =
             regBlock("core_sample_rack", GeoBlocks.CoreSampleRackBlock::new,
-                    p -> p.mapColor(MapColor.WOOD).strength(2.2F).sound(SoundType.WOOD));
+                    p -> p.mapColor(MapColor.WOOD).strength(2.2F).sound(SoundType.WOOD).noOcclusion());
 
     public static final DeferredBlock<GeoBlocks.OutcropMarkerCairnBlock> OUTCROP_MARKER_CAIRN =
             regBlock("outcrop_marker_cairn", GeoBlocks.OutcropMarkerCairnBlock::new,
