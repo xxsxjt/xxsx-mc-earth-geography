@@ -174,5 +174,9 @@
   "screen.earth_geography.handbook.step3": "3. 地质锤：右键矿床测定品位储量并采集岩芯样本",
   "screen.earth_geography.handbook.step4": "4. 震源夯击器 / 岩芯钻机：深层探测伴生矿与埋深",
   "screen.earth_geography.handbook.step5": "5. 勘测制图台：将样本汇总为矿脉定位图与地质报告",
-  "screen.earth_geography.handbook.tip": "提示：所有工具均可在 JEI 查看合成表。"
+  "screen.earth_geography.handbook.tip": "提示：所有工具均可在 JEI 查看合成表。",
+  "msg.earth_geography.sonar_cooldown": "矿脉声呐充能中，请 %s 秒后再探测。",
+  "msg.earth_geography.no_lode_nearby": "周边无大型矿床",
+  "msg.earth_geography.no_deposit_found": "未探明主矿体",
+  "msg.earth_geography.ability_cooldown": "勘探脉冲冷却中（剩余 %s 秒）"
 }

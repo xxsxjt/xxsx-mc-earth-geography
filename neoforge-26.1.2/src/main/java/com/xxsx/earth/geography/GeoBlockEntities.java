@@ -141,6 +141,7 @@ public final class GeoBlockEntities {
         public void syncToClient() {
             if (level != null && !level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
             }
         }
 
@@ -183,6 +184,7 @@ public final class GeoBlockEntities {
         public void syncToClient() {
             if (level != null && !level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
             }
         }
 
@@ -284,6 +286,7 @@ public final class GeoBlockEntities {
         public void syncToClient() {
             if (level != null && !level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
             }
         }
 
@@ -325,7 +328,7 @@ public final class GeoBlockEntities {
                     worldPosition.getZ(),
                     GeoMath.altitudeMeters(worldPosition.getY()),
                     Component.translatable(z.translationKey()),
-                    nearestLode.isEmpty() ? "周边无大型矿床" : nearestLode
+                    nearestLode.isEmpty() ? Component.translatable("msg.earth_geography.no_lode_nearby") : Component.literal(nearestLode)
             ).withStyle(ChatFormatting.GOLD));
         }
 
@@ -376,6 +379,7 @@ public final class GeoBlockEntities {
         public void syncToClient() {
             if (level != null && !level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
             }
         }
 
@@ -519,7 +523,7 @@ public final class GeoBlockEntities {
             player.sendSystemMessage(Component.translatable(
                     "msg.earth_geography.cairn_read",
                     Component.translatable(lith.translationKey()),
-                    depositId.isEmpty() ? "未探明主矿体" : depositId,
+                    depositId.isEmpty() ? Component.translatable("msg.earth_geography.no_deposit_found") : Component.literal(depositId),
                     Component.translatable(morph.translationKey()),
                     depthDelta
             ).withStyle(ChatFormatting.GOLD));

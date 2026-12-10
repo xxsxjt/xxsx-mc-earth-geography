@@ -23,5 +23,8 @@
       }
     }
   },
-  "parent": "earth_geography:geography/survey_table"
+  "parent": "earth_geography:geography/survey_table",
+  "rewards": {
+    "experience": 100
+  }
 }

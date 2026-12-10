@@ -344,6 +344,14 @@ public final class GeoBlocks {
             if (!level.isClientSide() && player instanceof ServerPlayer sp
                     && level.getBlockEntity(pos) instanceof GeoBlockEntities.OutcropMarkerCairnBlockEntity cairn) {
                 if (sp.isShiftKeyDown()) {
+                    long now = level.getGameTime();
+                    long until = sp.getPersistentData().getLongOr("earth_geo_sonar_cd", 0L);
+                    if (now < until) {
+                        sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                                "msg.earth_geography.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
+                        return InteractionResult.SUCCESS;
+                    }
+                    sp.getPersistentData().putLong("earth_geo_sonar_cd", now + 160L);
                     cairn.rescan(level, pos);
                     sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("msg.earth_geography.cairn_refreshed")
                             .withStyle(net.minecraft.ChatFormatting.GREEN));

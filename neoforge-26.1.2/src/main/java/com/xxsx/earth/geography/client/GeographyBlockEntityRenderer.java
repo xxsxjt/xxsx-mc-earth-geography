@@ -1,5 +1,6 @@
 package com.xxsx.earth.geography.client;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.xxsx.earth.geography.GeoBlockEntities;
@@ -35,6 +36,12 @@ public final class GeographyBlockEntityRenderer<T extends BlockEntity>
 
     public GeographyBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {
         this.itemModelResolver = ctx.itemModelResolver();
+    }
+
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return new AABB(blockEntity.getBlockPos()).inflate(0.5D, 1.25D, 0.5D);
     }
 
     @Override

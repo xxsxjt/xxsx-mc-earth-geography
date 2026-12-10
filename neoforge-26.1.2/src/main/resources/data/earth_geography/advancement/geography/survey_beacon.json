@@ -23,5 +23,8 @@
       }
     }
   },
-  "parent": "earth_geography:geography/core_sample_rack"
+  "parent": "earth_geography:geography/core_sample_rack",
+  "rewards": {
+    "experience": 100
+  }
 }

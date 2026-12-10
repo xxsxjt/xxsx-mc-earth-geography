@@ -174,5 +174,9 @@
   "screen.earth_geography.handbook.step3": "3. Geologist Hammer: Right-Click lodes to grade & collect core samples",
   "screen.earth_geography.handbook.step4": "4. Seismic Thumper / Core Drill: Probe deep companion minerals",
   "screen.earth_geography.handbook.step5": "5. Survey Table: Compile samples into vein maps & field reports",
-  "screen.earth_geography.handbook.tip": "Tip: View all recipes & processes in JEI."
+  "screen.earth_geography.handbook.tip": "Tip: View all recipes & processes in JEI.",
+  "msg.earth_geography.sonar_cooldown": "Ore Sonar recharging—ready in %ss.",
+  "msg.earth_geography.no_lode_nearby": "No major orebody nearby",
+  "msg.earth_geography.no_deposit_found": "No primary deposit confirmed",
+  "msg.earth_geography.ability_cooldown": "Survey pulse cooling down (%ss left)"
 }
