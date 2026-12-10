@@ -1,5 +1,13 @@
 package com.xxsx.earth.geography;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Containers;
+import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.Nullable;
 import com.xxsx.earth.geography.api.EarthGeographyApi;
 import com.xxsx.earth.geography.api.GeoMath;
 import com.xxsx.earth.core.api.v1.GeologyQueryApi;
@@ -129,6 +137,31 @@ public final class GeoBlockEntities {
             ContainerHelper.saveAllItems(output, items);
         }
 
+
+        public void syncToClient() {
+            if (level != null && !level.isClientSide()) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            return saveWithoutMetadata(registries);
+        }
+
+        @Nullable
+        @Override
+        public Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
+
+        public ItemStack getDisplayItem() {
+            for (ItemStack s : items) {
+                if (!s.isEmpty()) return s;
+            }
+            return ItemStack.EMPTY;
+        }
+
         @Override
         protected void loadAdditional(ValueInput input) {
             super.loadAdditional(input);
@@ -146,6 +179,24 @@ public final class GeoBlockEntities {
         private double airDensity = 1.225D;
         private double windSpeed = 2.0D;
         private String climateSlug = "temperate";
+        public double getWindSpeed() { return windSpeed; }
+        public void syncToClient() {
+            if (level != null && !level.isClientSide()) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            return saveWithoutMetadata(registries);
+        }
+
+        @Nullable
+        @Override
+        public Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
+
 
         public WeatherStationBlockEntity(BlockPos pos, BlockState state) {
             super(EarthGeography.WEATHER_STATION_BE.get(), pos, state);
@@ -229,6 +280,24 @@ public final class GeoBlockEntities {
         private String climateSlug = "temperate";
         private String nearestLode = "";
         private boolean initialized = false;
+        public boolean hasDetectedLode() { return initialized && !nearestLode.isEmpty(); }
+        public void syncToClient() {
+            if (level != null && !level.isClientSide()) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            return saveWithoutMetadata(registries);
+        }
+
+        @Nullable
+        @Override
+        public Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
+
 
         public SurveyBeaconBlockEntity(BlockPos pos, BlockState state) {
             super(EarthGeography.SURVEY_BEACON_BE.get(), pos, state);
@@ -303,6 +372,36 @@ public final class GeoBlockEntities {
             super(EarthGeography.CORE_SAMPLE_RACK_BE.get(), pos, state);
         }
 
+
+        public void syncToClient() {
+            if (level != null && !level.isClientSide()) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            return saveWithoutMetadata(registries);
+        }
+
+        @Nullable
+        @Override
+        public Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
+
+        public ItemStack getSpecimen(int idx) {
+            return (idx >= 0 && idx < specimens.size()) ? specimens.get(idx) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+            if (level != null && !level.isClientSide()) {
+                Containers.dropContents(level, pos, specimens);
+            }
+            super.preRemoveSideEffects(pos, state);
+        }
+
         public int count() {
             int c = 0;
             for (ItemStack s : specimens) {
@@ -318,6 +417,7 @@ public final class GeoBlockEntities {
                 if (specimens.get(i).isEmpty()) {
                     specimens.set(i, handStack.split(1));
                     setChanged();
+                    syncToClient();
                     player.sendSystemMessage(Component.translatable("msg.earth_geography.rack_stored", count()).withStyle(ChatFormatting.GREEN));
                     if (level != null) {
                         level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.1F);
@@ -334,6 +434,7 @@ public final class GeoBlockEntities {
                 if (!s.isEmpty()) {
                     specimens.set(i, ItemStack.EMPTY);
                     setChanged();
+                    syncToClient();
                     if (!player.getInventory().add(s)) {
                         player.drop(s, false);
                     }

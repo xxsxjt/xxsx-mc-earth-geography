@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "earth_geography:survey_beacon",
+    "earth_geography:weather_station",
+    "earth_geography:outcrop_marker_cairn"
+  ]
+}

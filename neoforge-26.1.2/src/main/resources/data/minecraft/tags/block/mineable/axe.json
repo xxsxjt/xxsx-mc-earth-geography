@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "earth_geography:survey_table",
+    "earth_geography:core_sample_rack"
+  ]
+}

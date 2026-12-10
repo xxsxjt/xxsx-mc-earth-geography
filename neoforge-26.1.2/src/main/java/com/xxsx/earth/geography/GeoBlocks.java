@@ -1,5 +1,7 @@
 package com.xxsx.earth.geography;
 
+import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -84,6 +86,21 @@ public final class GeoBlocks {
             }
             return InteractionResult.SUCCESS;
         }
+    
+        private static final VoxelShape TABLE_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 14.0D, 16.0D);
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return TABLE_SHAPE;
+        }
+
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+        }
     }
 
     public static final class WeatherStationBlock extends BaseEntityBlock {
@@ -140,6 +157,17 @@ public final class GeoBlocks {
             }
             return InteractionResult.SUCCESS;
         }
+    
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            if (level.getBlockEntity(pos) instanceof GeoBlockEntities.WeatherStationBlockEntity ws) {
+                return Mth.clamp((int) Math.round(ws.getWindSpeed() * 1.2D), 1, 15);
+            }
+            return 0;
+        }
     }
 
     public static final class SurveyBeaconBlock extends BaseEntityBlock {
@@ -190,6 +218,17 @@ public final class GeoBlocks {
                 beacon.reportTo(sp);
             }
             return InteractionResult.SUCCESS;
+        }
+    
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            if (level.getBlockEntity(pos) instanceof GeoBlockEntities.SurveyBeaconBlockEntity sb) {
+                return sb.hasDetectedLode() ? 15 : 4;
+            }
+            return 0;
         }
     }
 
@@ -251,6 +290,24 @@ public final class GeoBlocks {
                 }
             }
             return InteractionResult.SUCCESS;
+        }
+    
+        private static final VoxelShape RACK_SHAPE = Block.box(1.0D, 0.0D, 2.0D, 15.0D, 15.0D, 14.0D);
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return RACK_SHAPE;
+        }
+
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            if (level.getBlockEntity(pos) instanceof GeoBlockEntities.CoreSampleRackBlockEntity rack) {
+                return rack.count() == 0 ? 0 : Mth.clamp((int) Math.round((rack.count() / 6.0D) * 15.0D), 1, 15);
+            }
+            return 0;
         }
     }
 

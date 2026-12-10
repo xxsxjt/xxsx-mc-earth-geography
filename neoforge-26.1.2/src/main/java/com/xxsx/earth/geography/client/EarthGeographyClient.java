@@ -1,5 +1,9 @@
 package com.xxsx.earth.geography.client;
 
+import net.minecraft.ChatFormatting;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.xxsx.earth.geography.EarthGeography;
 import com.xxsx.earth.geography.GeoMenus;
 import com.xxsx.earth.geography.GeoNetworking;
@@ -33,6 +37,28 @@ public final class EarthGeographyClient {
     public static void register(IEventBus modBus) {
         modBus.addListener(EarthGeographyClient::registerScreens);
         modBus.addListener(EarthGeographyClient::registerPayloads);
+        modBus.addListener(EarthGeographyClient::registerRenderers);
+        NeoForge.EVENT_BUS.addListener(EarthGeographyClient::onItemTooltip);
+    }
+
+    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(EarthGeography.SURVEY_TABLE_BE.get(), GeographyBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(EarthGeography.WEATHER_STATION_BE.get(), GeographyBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(EarthGeography.SURVEY_BEACON_BE.get(), GeographyBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(EarthGeography.CORE_SAMPLE_RACK_BE.get(), GeographyBlockEntityRenderer::new);
+    }
+
+    private static void onItemTooltip(ItemTooltipEvent event) {
+        var stack = event.getItemStack();
+        if (stack.is(EarthGeography.SURVEY_BEACON.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_geography.survey_beacon").withStyle(ChatFormatting.AQUA));
+        } else if (stack.is(EarthGeography.SURVEY_TABLE.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_geography.survey_table").withStyle(ChatFormatting.GOLD));
+        } else if (stack.is(EarthGeography.WEATHER_STATION.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_geography.weather_station").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(EarthGeography.CORE_SAMPLE_RACK.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_geography.core_sample_rack").withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
@@ -181,13 +207,13 @@ public final class EarthGeographyClient {
             int listH = 140;
             g.fill(listX, listY, listX + listW, listY + listH, 0xFFDCCEA8);
             g.outline(listX, listY, listW, listH, 0xFF8C7553);
-            g.text(font, Component.literal("已探明矿脉 (" + data.markers().size() + ")"), listX + 6, listY + 6, 0xFF3A2916, false);
+            g.text(font, Component.translatable("screen.earth_geography.radar.found", data.markers().size()), listX + 6, listY + 6, 0xFF3A2916, false);
 
             int rowY = listY + 20;
             int shown = Math.min(7, data.markers().size());
             if (shown == 0) {
-                g.text(font, Component.literal("48格内未探测到矿体"), listX + 6, rowY + 6, 0xFF7A6346, false);
-                g.text(font, Component.literal("请移动至新区块重扫"), listX + 6, rowY + 18, 0xFF7A6346, false);
+                g.text(font, Component.translatable("screen.earth_geography.radar.none"), listX + 6, rowY + 6, 0xFF7A6346, false);
+                g.text(font, Component.translatable("screen.earth_geography.radar.move"), listX + 6, rowY + 18, 0xFF7A6346, false);
             } else {
                 for (int i = 0; i < shown; i++) {
                     GeoNetworking.DepositMarker m = data.markers().get(i);
@@ -203,7 +229,7 @@ public final class EarthGeographyClient {
             // Footer hint (compact so it never collides with right-hand Rescan/Done buttons)
             String shortBiome = data.biomeName().replace("minecraft:", "");
             if (shortBiome.length() > 14) shortBiome = shortBiome.substring(0, 14) + "…";
-            g.text(font, Component.literal("群系:" + shortBiome + " · 悬停看坐标"),
+            g.text(font, Component.translatable("screen.earth_geography.radar.biome_hint", shortBiome),
                     left + 12, top + panelH - 18, 0xFF6B5439, false);
 
             super.extractRenderState(g, mouseX, mouseY, delta);
@@ -215,8 +241,8 @@ public final class EarthGeographyClient {
                 g.fill(bx, by, bx + 142, by + 38, 0xEE1F1A14);
                 g.outline(bx, by, 142, 38, hovered.colorArgb());
                 g.text(font, Component.literal(hovered.label()), bx + 5, by + 4, 0xFFFFE082, false);
-                g.text(font, Component.literal(String.format("坐标: %d, %d, %d", hovered.x(), hovered.y(), hovered.z())), bx + 5, by + 15, 0xFFEAE0C7, false);
-                g.text(font, Component.literal(String.format("矿族: %s · 储量: %d", hovered.family(), hovered.reserve())), bx + 5, by + 26, 0xFFA5D6A7, false);
+                g.text(font, Component.translatable("screen.earth_geography.radar.coords", hovered.x(), hovered.y(), hovered.z()), bx + 5, by + 15, 0xFFEAE0C7, false);
+                g.text(font, Component.translatable("screen.earth_geography.radar.family", hovered.family(), hovered.reserve()), bx + 5, by + 26, 0xFFA5D6A7, false);
             }
         }
 
@@ -244,10 +270,10 @@ public final class EarthGeographyClient {
             int panelH = 196;
             int left = (width - panelW) / 2;
             int top = (height - panelH) / 2;
-            addRenderableWidget(Button.builder(Component.literal("地貌剖面"), b -> page = 0)
+            addRenderableWidget(Button.builder(Component.translatable("screen.earth_geography.handbook.tab_profile"), b -> page = 0)
                     .bounds(left + 12, top + panelH - 26, 72, 18)
                     .build());
-            addRenderableWidget(Button.builder(Component.literal("勘探指南"), b -> page = 1)
+            addRenderableWidget(Button.builder(Component.translatable("screen.earth_geography.handbook.tab_guide"), b -> page = 1)
                     .bounds(left + 90, top + panelH - 26, 72, 18)
                     .build());
             addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
@@ -272,38 +298,38 @@ public final class EarthGeographyClient {
 
             int y = top + 32;
             if (page == 0) {
-                g.text(font, Component.literal("【区域气候与岩层实时剖面】"), left + 12, y, 0xFF5D4023, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.profile_title"), left + 12, y, 0xFF5D4023, false);
                 y += 16;
                 g.text(font, Component.literal(String.format("坐标: (%d, %d, %d) · 群系: %s",
                         data.x(), data.y(), data.z(), data.biomeName())), left + 14, y, 0xFF2E2216, false);
                 y += 14;
-                g.text(font, Component.literal("气候带: ").append(Component.translatable(data.climateKey()))
+                g.text(font, Component.translatable("screen.earth_geography.handbook.climate_prefix").append(Component.translatable(data.climateKey()))
                         .append(String.format(" · 湿度 %d%%", data.humidityPct())), left + 14, y, 0xFF2E2216, false);
                 y += 14;
                 g.text(font, Component.literal(String.format("环境温度: %.1f °C (%.1f K) · 气压 %.1f kPa",
                         data.tempCelsius(), data.tempCelsius() + 273.15F, data.pressureKpa())), left + 14, y, 0xFF2E2216, false);
                 y += 14;
-                g.text(font, Component.literal("基底岩性: ").append(Component.translatable(data.lithologyKey())),
+                g.text(font, Component.translatable("screen.earth_geography.handbook.lithology_prefix").append(Component.translatable(data.lithologyKey())),
                         left + 14, y, 0xFF2E2216, false);
                 y += 18;
-                g.text(font, Component.literal("【周围 40 格矿床勘探记录】(" + data.nearbyDeposits() + " 处)"),
+                g.text(font, Component.translatable("screen.earth_geography.handbook.nearby_deposits", data.nearbyDeposits()),
                         left + 12, y, 0xFF5D4023, false);
                 y += 14;
                 g.text(font, Component.literal(data.nearestSummary()), left + 14, y, 0xFF355E3B, false);
             } else {
-                g.text(font, Component.literal("【硬核地球 · 地质勘探标准流程】"), left + 12, y, 0xFF5D4023, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.guide_title"), left + 12, y, 0xFF5D4023, false);
                 y += 16;
-                g.text(font, Component.literal("1. 原版零散矿石已替换为集中复合矿脉（32 类矿床）"), left + 14, y, 0xFF2E2216, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.step1"), left + 14, y, 0xFF2E2216, false);
                 y += 14;
-                g.text(font, Component.literal("2. 动态矿床探测仪：右键展开定位雷达图查看地下矿体"), left + 14, y, 0xFF2E2216, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.step2"), left + 14, y, 0xFF2E2216, false);
                 y += 14;
-                g.text(font, Component.literal("3. 地质锤：右键矿床测定品位储量并采集岩芯样本"), left + 14, y, 0xFF2E2216, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.step3"), left + 14, y, 0xFF2E2216, false);
                 y += 14;
-                g.text(font, Component.literal("4. 震源夯击器 / 岩芯钻机：深层探测伴生矿与埋深"), left + 14, y, 0xFF2E2216, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.step4"), left + 14, y, 0xFF2E2216, false);
                 y += 14;
-                g.text(font, Component.literal("5. 勘测制图台：将样本汇总为矿脉定位图与地质报告"), left + 14, y, 0xFF2E2216, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.step5"), left + 14, y, 0xFF2E2216, false);
                 y += 16;
-                g.text(font, Component.literal("提示：所有工具均可在 JEI 查看合成表。"), left + 14, y, 0xFF6B5439, false);
+                g.text(font, Component.translatable("screen.earth_geography.handbook.tip"), left + 14, y, 0xFF6B5439, false);
             }
             super.extractRenderState(g, mouseX, mouseY, delta);
         }
