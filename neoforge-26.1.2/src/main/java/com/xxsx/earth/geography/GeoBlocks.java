@@ -215,6 +215,51 @@ public final class GeoBlocks {
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (!level.isClientSide() && player instanceof ServerPlayer sp
                     && level.getBlockEntity(pos) instanceof GeoBlockEntities.SurveyBeaconBlockEntity beacon) {
+                if (sp.isShiftKeyDown() && level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    long now = sl.getGameTime();
+                    long until = sp.getPersistentData().getLongOr("earth_geo_beacon_sonar_cd", 0L);
+                    if (now < until) {
+                        sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.earth_geography.sonar_cooldown"));
+                        return InteractionResult.SUCCESS;
+                    }
+                    sp.getPersistentData().putLong("earth_geo_beacon_sonar_cd", now + 160L);
+                    BlockPos foundPos = null;
+                    Block foundBlock = null;
+                    double bestDist = Double.MAX_VALUE;
+                    for (int dy = 1; dy <= 10; dy++) {
+                        int r = Math.min(6, 1 + dy / 2);
+                        for (int dx = -r; dx <= r; dx++) {
+                            for (int dz = -r; dz <= r; dz++) {
+                                BlockPos q = pos.offset(dx, -dy, dz);
+                                BlockState bs = sl.getBlockState(q);
+                                String key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bs.getBlock()).getPath();
+                                if (key.contains("ore") || key.startsWith("raw_")) {
+                                    double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                                    if (d < bestDist) {
+                                        bestDist = d;
+                                        foundPos = q;
+                                        foundBlock = bs.getBlock();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, net.minecraft.sounds.SoundSource.BLOCKS, 0.75F, 1.4F);
+                    sl.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, 16, 0.4, 0.3, 0.4, 0.05);
+                    if (foundPos != null && foundBlock != null) {
+                        sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                                "msg.earth_geography.beacon_sonar_hit",
+                                foundBlock.getName(),
+                                pos.getY() - foundPos.getY(),
+                                Math.round(bestDist)
+                        ).withStyle(net.minecraft.ChatFormatting.GOLD));
+                    } else {
+                        sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                                "msg.earth_geography.beacon_sonar_empty"
+                        ).withStyle(net.minecraft.ChatFormatting.GRAY));
+                    }
+                    return InteractionResult.SUCCESS;
+                }
                 beacon.reportTo(sp);
             }
             return InteractionResult.SUCCESS;
