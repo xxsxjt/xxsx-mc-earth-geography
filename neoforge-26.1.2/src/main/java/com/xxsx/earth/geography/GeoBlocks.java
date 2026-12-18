@@ -233,7 +233,7 @@ public final class GeoBlocks {
                                 BlockPos q = pos.offset(dx, -dy, dz);
                                 BlockState bs = sl.getBlockState(q);
                                 String key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bs.getBlock()).getPath();
-                                if (key.contains("ore") || key.startsWith("raw_")) {
+                                if (GeoSurveyYieldHandler.isRealOreOrDeposit(bs) || key.contains("ore") || key.startsWith("raw_")) {
                                     double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
                                     if (d < bestDist) {
                                         bestDist = d;
@@ -247,14 +247,19 @@ public final class GeoBlocks {
                     sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, net.minecraft.sounds.SoundSource.BLOCKS, 0.75F, 1.4F);
                     sl.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, 16, 0.4, 0.3, 0.4, 0.05);
                     if (foundPos != null && foundBlock != null) {
-                        sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                        String foundPath = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(foundBlock).getPath();
+                        String tierKey = GeoSurveyFeedback.toolTierHintForOre(foundPath);
+                        GeoSurveyYieldHandler.spawnGuideRay(sl, pos.getX() + 0.5D, pos.getY() + 1.15D, pos.getZ() + 0.5D, foundPos, true);
+                        GeoSurveyYieldHandler.grantProspectLock(sp, 1200, 85);
+                        sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
                                 "msg.earth_geography.beacon_sonar_hit",
                                 foundBlock.getName(),
                                 pos.getY() - foundPos.getY(),
-                                Math.round(bestDist)
+                                Math.round(bestDist),
+                                net.minecraft.network.chat.Component.translatable(tierKey)
                         ).withStyle(net.minecraft.ChatFormatting.GOLD));
                     } else {
-                        sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                        sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
                                 "msg.earth_geography.beacon_sonar_empty"
                         ).withStyle(net.minecraft.ChatFormatting.GRAY));
                     }
@@ -398,8 +403,13 @@ public final class GeoBlocks {
                     }
                     sp.getPersistentData().putLong("earth_geo_sonar_cd", now + 160L);
                     cairn.rescan(level, pos);
-                    sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("msg.earth_geography.cairn_refreshed")
+                    if (level instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5D, pos.getY() + 0.95D, pos.getZ() + 0.5D, 10, 0.25D, 0.2D, 0.25D, 0.02D);
+                    }
+                    GeoSurveyYieldHandler.grantProspectLock(sp, 900, 70);
+                    sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.earth_geography.cairn_refreshed")
                             .withStyle(net.minecraft.ChatFormatting.GREEN));
+                    return InteractionResult.SUCCESS;
                 }
                 cairn.reportTo(sp);
             }

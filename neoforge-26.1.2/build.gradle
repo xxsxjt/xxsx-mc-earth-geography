@@ -3,14 +3,17 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '0.5.4'
+version = '0.9.5'
 group = 'com.xxsx.earth.geography'
 base.archivesName = 'earth-geography-neoforge-26.1.2'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
-    version = '26.1.2.124'
+    enable {
+        version = '26.1.2.124'
+        disableRecompilation = providers.gradleProperty('disableRecompilation').map(Boolean::parseBoolean).getOrElse(false)
+    }
 
     runs {
         server {

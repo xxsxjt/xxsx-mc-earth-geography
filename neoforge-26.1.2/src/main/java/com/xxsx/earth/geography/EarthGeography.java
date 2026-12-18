@@ -202,12 +202,13 @@ public final class EarthGeography {
         TABS.register(modBus);
         FEATURES.register(modBus);
         GeoEnergyBridge.register();
+        GeoSurveyYieldHandler.register();
         modBus.addListener(GeoNetworking::registerPayloads);
         GeoRuntimeSelfTest.registerIfEnabled();
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             EarthGeographyClient.register(modBus);
         }
-        LOGGER.info("[earth_geography] loaded v0.4.2 (18 items incl. dynamic deposit radar map & field handbook GUI, vanilla ore replacement, CompositeLodeFeature)");
+        LOGGER.info("[earth_geography] loaded v0.9.5 (ActionBar + 3D ray guidance, precision mining & hydro-agronomy yield loop, hopper-safe Survey Table & [?] visual guide)");
     }
 
     public static Identifier id(String path) {

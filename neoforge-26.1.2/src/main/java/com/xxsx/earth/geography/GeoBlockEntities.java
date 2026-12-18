@@ -22,7 +22,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.Direction;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -45,7 +47,10 @@ public final class GeoBlockEntities {
      * Geological Survey Table: 3-slot drafting desk (0 = sample, 1 = paper/barograph paper, 2 = output chart/report).
      * Instant physical drafting whenever inputs are valid (no slow magic progress bar).
      */
-    public static final class SurveyTableBlockEntity extends BaseContainerBlockEntity {
+    public static final class SurveyTableBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+        private static final int[] SLOTS_TOP = new int[]{0};
+        private static final int[] SLOTS_SIDE = new int[]{1};
+        private static final int[] SLOTS_BOTTOM = new int[]{2};
         private NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
 
         public SurveyTableBlockEntity(BlockPos pos, BlockState state) {
@@ -77,12 +82,74 @@ public final class GeoBlockEntities {
             return new GeoMenus.SurveyTableMenu(containerId, playerInv, this, worldPosition);
         }
 
+        public static boolean isValidSampleInput(ItemStack stack) {
+            return stack.is(EarthGeography.CORE_SAMPLE.get())
+                    || stack.is(EarthGeography.SOIL_SAMPLE.get())
+                    || stack.is(EarthGeography.SEISMIC_PROFILE_STRIP.get());
+        }
+
+        public static boolean isValidPaperInput(ItemStack stack) {
+            return stack.is(Items.PAPER) || stack.is(EarthGeography.FIELD_BAROGRAPH_PAPER.get());
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            if (slot == 0) {
+                return isValidSampleInput(stack);
+            }
+            if (slot == 1) {
+                return isValidPaperInput(stack);
+            }
+            return false;
+        }
+
+        @Override
+        public int[] getSlotsForFace(Direction side) {
+            if (side == Direction.DOWN) {
+                return SLOTS_BOTTOM;
+            }
+            return side == Direction.UP ? SLOTS_TOP : SLOTS_SIDE;
+        }
+
+        @Override
+        public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
+            if (direction == Direction.DOWN) {
+                return false;
+            }
+            return canPlaceItem(index, stack);
+        }
+
+        @Override
+        public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+            return index == 2;
+        }
+
         @Override
         public void setItem(int slot, ItemStack stack) {
             super.setItem(slot, stack);
-            if (slot == 0 || slot == 1) {
+            if (slot == 0 || slot == 1 || (slot == 2 && stack.isEmpty())) {
                 tryDraftOutput();
             }
+            syncToClient();
+        }
+
+        @Override
+        public ItemStack removeItem(int slot, int amount) {
+            ItemStack out = super.removeItem(slot, amount);
+            if (slot == 2 && items.get(2).isEmpty()) {
+                tryDraftOutput();
+            }
+            syncToClient();
+            return out;
+        }
+
+        @Override
+        public ItemStack removeItemNoUpdate(int slot) {
+            ItemStack out = super.removeItemNoUpdate(slot);
+            if (slot == 2 && items.get(2).isEmpty()) {
+                tryDraftOutput();
+            }
+            return out;
         }
 
         public void tryDraftOutput() {
@@ -128,6 +195,10 @@ public final class GeoBlockEntities {
                 prospectMap.set(EarthGeography.SEISMIC_PROFILE_DATA.get(), d);
                 paper.shrink(1);
                 items.set(2, prospectMap);
+            }
+            if (!items.get(2).isEmpty()) {
+                setChanged();
+                syncToClient();
             }
         }
 
@@ -243,7 +314,7 @@ public final class GeoBlockEntities {
                 refresh(level, worldPosition);
             }
             EarthGeographyApi.ClimateZone z = EarthGeographyApi.ClimateZone.bySlug(climateSlug);
-            player.sendSystemMessage(Component.translatable(
+            player.sendOverlayMessage(Component.translatable(
                     "msg.earth_geography.weather_station",
                     String.format(Locale.ROOT, "%.1f", temperatureC),
                     humidityPct,
@@ -321,7 +392,7 @@ public final class GeoBlockEntities {
         public void reportTo(ServerPlayer player) {
             ensureInitialized();
             EarthGeographyApi.ClimateZone z = EarthGeographyApi.ClimateZone.bySlug(climateSlug);
-            player.sendSystemMessage(Component.translatable(
+            player.sendOverlayMessage(Component.translatable(
                     "msg.earth_geography.beacon_read",
                     worldPosition.getX(),
                     worldPosition.getY(),
@@ -339,7 +410,7 @@ public final class GeoBlockEntities {
             double dz = worldPosition.getZ() - p.getZ();
             long dist = Math.round(Math.hypot(dx, dz));
             String bearing = GeoMath.cardinalBearing(dx, dz);
-            player.sendSystemMessage(Component.translatable(
+            player.sendOverlayMessage(Component.translatable(
                     "msg.earth_geography.beacon_linked",
                     worldPosition.getX(),
                     worldPosition.getY(),
@@ -422,14 +493,14 @@ public final class GeoBlockEntities {
                     specimens.set(i, handStack.split(1));
                     setChanged();
                     syncToClient();
-                    player.sendSystemMessage(Component.translatable("msg.earth_geography.rack_stored", count()).withStyle(ChatFormatting.GREEN));
+                    player.sendOverlayMessage(Component.translatable("msg.earth_geography.rack_stored", count()).withStyle(ChatFormatting.GREEN));
                     if (level != null) {
                         level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.1F);
                     }
                     return;
                 }
             }
-            player.sendSystemMessage(Component.translatable("msg.earth_geography.rack_full").withStyle(ChatFormatting.YELLOW));
+            player.sendOverlayMessage(Component.translatable("msg.earth_geography.rack_full").withStyle(ChatFormatting.YELLOW));
         }
 
         public void retrieveLast(ServerPlayer player) {
@@ -442,11 +513,11 @@ public final class GeoBlockEntities {
                     if (!player.getInventory().add(s)) {
                         player.drop(s, false);
                     }
-                    player.sendSystemMessage(Component.translatable("msg.earth_geography.rack_retrieved", count()).withStyle(ChatFormatting.AQUA));
+                    player.sendOverlayMessage(Component.translatable("msg.earth_geography.rack_retrieved", count()).withStyle(ChatFormatting.AQUA));
                     return;
                 }
             }
-            player.sendSystemMessage(Component.translatable("msg.earth_geography.rack_empty").withStyle(ChatFormatting.GRAY));
+            player.sendOverlayMessage(Component.translatable("msg.earth_geography.rack_empty").withStyle(ChatFormatting.GRAY));
         }
 
         public void listSpecimens(ServerPlayer player) {
@@ -464,9 +535,9 @@ public final class GeoBlockEntities {
                 }
             }
             if (labels.isEmpty()) {
-                player.sendSystemMessage(Component.translatable("msg.earth_geography.rack_empty").withStyle(ChatFormatting.GRAY));
+                player.sendOverlayMessage(Component.translatable("msg.earth_geography.rack_empty").withStyle(ChatFormatting.GRAY));
             } else {
-                player.sendSystemMessage(Component.translatable("msg.earth_geography.rack_list", labels.size(), String.join(" | ", labels)).withStyle(ChatFormatting.GOLD));
+                player.sendOverlayMessage(Component.translatable("msg.earth_geography.rack_list", labels.size(), String.join(" | ", labels)).withStyle(ChatFormatting.GOLD));
             }
         }
 
@@ -520,7 +591,7 @@ public final class GeoBlockEntities {
             }
             EarthGeographyApi.LithologyProvince lith = EarthGeographyApi.LithologyProvince.bySlug(lithologySlug);
             EarthGeographyApi.LodeMorphology morph = EarthGeographyApi.LodeMorphology.bySlug(morphologySlug);
-            player.sendSystemMessage(Component.translatable(
+            player.sendOverlayMessage(Component.translatable(
                     "msg.earth_geography.cairn_read",
                     Component.translatable(lith.translationKey()),
                     depositId.isEmpty() ? Component.translatable("msg.earth_geography.no_deposit_found") : Component.literal(depositId),

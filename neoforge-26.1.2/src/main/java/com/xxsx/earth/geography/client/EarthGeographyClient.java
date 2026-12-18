@@ -7,6 +7,12 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.xxsx.earth.geography.EarthGeography;
 import com.xxsx.earth.geography.GeoMenus;
 import com.xxsx.earth.geography.GeoNetworking;
+import com.xxsx.earth.geography.GeoSurveyRecipeCatalog;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -82,9 +88,74 @@ public final class EarthGeographyClient {
     public static final class SurveyTableScreen extends AbstractContainerScreen<GeoMenus.SurveyTableMenu> {
         public static final Identifier GUI_TEXTURE =
                 EarthGeography.id("textures/gui/survey_table_gui.png");
+        private static final int GUIDE_W = 132;
+        private static final int GUIDE_H = 148;
+        private static final int PER_PAGE = 3;
+
+        private boolean showGuide = false;
+        private int guidePage = 0;
+        private Button prevBtn;
+        private Button nextBtn;
 
         public SurveyTableScreen(GeoMenus.SurveyTableMenu menu, Inventory inv, Component title) {
             super(menu, inv, title);
+        }
+
+        @Override
+        protected void init() {
+            super.init();
+            addRenderableWidget(Button.builder(Component.literal("?"), b -> {
+                showGuide = !showGuide;
+                updateGuideButtons();
+            }).bounds(leftPos + imageWidth - 22, topPos + 5, 16, 14).build());
+
+            int gx = guidePanelX();
+            int gy = topPos + 6;
+            prevBtn = addRenderableWidget(Button.builder(Component.literal("<"), b -> {
+                if (guidePage > 0) {
+                    guidePage--;
+                    updateGuideButtons();
+                }
+            }).bounds(gx + 8, gy + GUIDE_H - 22, 18, 14).build());
+            nextBtn = addRenderableWidget(Button.builder(Component.literal(">"), b -> {
+                int maxPage = Math.max(0, (GeoSurveyRecipeCatalog.all().size() - 1) / PER_PAGE);
+                if (guidePage < maxPage) {
+                    guidePage++;
+                    updateGuideButtons();
+                }
+            }).bounds(gx + GUIDE_W - 26, gy + GUIDE_H - 22, 18, 14).build());
+            updateGuideButtons();
+        }
+
+        private int guidePanelX() {
+            int rightX = leftPos + imageWidth + 4;
+            if (rightX + GUIDE_W <= width - 4) {
+                return rightX;
+            }
+            return Math.max(4, leftPos - GUIDE_W - 4);
+        }
+
+        private void updateGuideButtons() {
+            int totalPages = Math.max(1, (GeoSurveyRecipeCatalog.all().size() + PER_PAGE - 1) / PER_PAGE);
+            if (prevBtn != null) {
+                prevBtn.visible = showGuide;
+                prevBtn.active = showGuide && guidePage > 0;
+                prevBtn.setPosition(guidePanelX() + 8, topPos + 6 + GUIDE_H - 22);
+            }
+            if (nextBtn != null) {
+                nextBtn.visible = showGuide;
+                nextBtn.active = showGuide && guidePage < totalPages - 1;
+                nextBtn.setPosition(guidePanelX() + GUIDE_W - 26, topPos + 6 + GUIDE_H - 22);
+            }
+        }
+
+        private static ItemStack resolveStack(String id) {
+            Identifier parsed = Identifier.tryParse(id);
+            if (parsed == null) {
+                return ItemStack.EMPTY;
+            }
+            Item item = BuiltInRegistries.ITEM.getValue(parsed);
+            return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
         }
 
         @Override
@@ -92,6 +163,95 @@ public final class EarthGeographyClient {
             super.extractBackground(g, mouseX, mouseY, delta);
             g.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE,
                     leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+
+            if (showGuide) {
+                int gx = guidePanelX();
+                int gy = topPos + 6;
+                g.fill(gx - 1, gy - 1, gx + GUIDE_W + 1, gy + GUIDE_H + 1, 0xFF4A3722);
+                g.fill(gx, gy, gx + GUIDE_W, gy + GUIDE_H, 0xFFD9C9A6);
+                g.fill(gx + 2, gy + 2, gx + GUIDE_W - 2, gy + GUIDE_H - 2, 0xFFEFE6D0);
+                g.text(font, Component.translatable("screen.earth_geography.survey_guide.title"),
+                        gx + 7, gy + 7, 0xFF3A2916, false);
+                g.fill(gx + 6, gy + 18, gx + GUIDE_W - 6, gy + 19, 0xFF9C8460);
+
+                List<GeoSurveyRecipeCatalog.SurveyRecipe> all = GeoSurveyRecipeCatalog.all();
+                int totalPages = Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE);
+                int start = guidePage * PER_PAGE;
+                int end = Math.min(all.size(), start + PER_PAGE);
+
+                int rowY = gy + 24;
+                for (int i = start; i < end; i++) {
+                    GeoSurveyRecipeCatalog.SurveyRecipe r = all.get(i);
+                    ItemStack inA = resolveStack(r.inputA());
+                    ItemStack inB = resolveStack(r.inputB());
+                    ItemStack out = resolveStack(r.outputId());
+
+                    g.fill(gx + 6, rowY, gx + GUIDE_W - 6, rowY + 30, 0xFFE3D6B8);
+                    g.outline(gx + 6, rowY, GUIDE_W - 12, 30, 0xFFB09A74);
+
+                    int ixA = gx + 10;
+                    int ixB = gx + 40;
+                    int ixOut = gx + 88;
+                    int iy = rowY + 7;
+
+                    g.fill(ixA - 1, iy - 1, ixA + 17, iy + 17, 0xFF8C7553);
+                    g.fill(ixA, iy, ixA + 16, iy + 16, 0xFFD8CBAE);
+                    g.item(inA, ixA, iy);
+                    g.text(font, "+", ixA + 20, iy + 4, 0xFF4A3722, false);
+
+                    g.fill(ixB - 1, iy - 1, ixB + 17, iy + 17, 0xFF8C7553);
+                    g.fill(ixB, iy, ixB + 16, iy + 16, 0xFFD8CBAE);
+                    g.item(inB, ixB, iy);
+                    g.text(font, "->", ixB + 22, iy + 4, 0xFF4A3722, false);
+
+                    g.fill(ixOut - 1, iy - 1, ixOut + 17, iy + 17, 0xFF6B5439);
+                    g.fill(ixOut, iy, ixOut + 16, iy + 16, 0xFFF3E9D2);
+                    g.item(out, ixOut, iy);
+                    g.itemDecorations(font, out, ixOut, iy);
+
+                    rowY += 34;
+                }
+
+                String pageText = (guidePage + 1) + "/" + totalPages;
+                g.text(font, pageText, gx + (GUIDE_W - font.width(pageText)) / 2, gy + GUIDE_H - 18, 0xFF4A3722, false);
+            }
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            super.extractRenderState(g, mouseX, mouseY, delta);
+            if (showGuide) {
+                int gx = guidePanelX();
+                int gy = topPos + 6;
+                List<GeoSurveyRecipeCatalog.SurveyRecipe> all = GeoSurveyRecipeCatalog.all();
+                int start = guidePage * PER_PAGE;
+                int end = Math.min(all.size(), start + PER_PAGE);
+                int rowY = gy + 24;
+                for (int i = start; i < end; i++) {
+                    GeoSurveyRecipeCatalog.SurveyRecipe r = all.get(i);
+                    int iy = rowY + 7;
+                    if (isWithin(mouseX, mouseY, gx + 10, iy, 16, 16)) {
+                        g.setTooltipForNextFrame(font, resolveStack(r.inputA()), mouseX, mouseY);
+                    } else if (isWithin(mouseX, mouseY, gx + 40, iy, 16, 16)) {
+                        g.setTooltipForNextFrame(font, resolveStack(r.inputB()), mouseX, mouseY);
+                    } else if (isWithin(mouseX, mouseY, gx + 88, iy, 16, 16)) {
+                        g.setTooltipForNextFrame(font, resolveStack(r.outputId()), mouseX, mouseY);
+                    }
+                    rowY += 34;
+                }
+            }
+            if (menu.getCarried().isEmpty() && hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index < 3) {
+                String tipKey = switch (hoveredSlot.index) {
+                    case 0 -> "tooltip.earth_geography.slot_sample";
+                    case 1 -> "tooltip.earth_geography.slot_paper";
+                    default -> "tooltip.earth_geography.slot_output";
+                };
+                g.setComponentTooltipForNextFrame(font, List.of(Component.translatable(tipKey).withStyle(ChatFormatting.GOLD)), mouseX, mouseY);
+            }
+        }
+
+        private static boolean isWithin(int mx, int my, int x, int y, int w, int h) {
+            return mx >= x && mx < x + w && my >= y && my < y + h;
         }
     }
 

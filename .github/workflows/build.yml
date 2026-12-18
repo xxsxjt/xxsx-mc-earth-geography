@@ -13,6 +13,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      EARTH_CORE_TAG: v0.7.4-neoforge26.1.2
+      EARTH_CORE_JAR: earth-core-neoforge-26.1.2-beta.jar
+      EARTH_CORE_SHA256: 23cd8dee913be9cfe252893da176017fca3e6289825225072290dc3e8a3af4c5
+      EARTH_LORE_TAG: v0.3.5-neoforge26.1.2
+      EARTH_LORE_JAR: earth-lore-neoforge-26.1.2-beta.jar
+      EARTH_LORE_SHA256: 062e87d7a958316d0872ace735b2667e57f83cdab1989fd22ae4701c2511577f
+      GRADLE_OPTS: -Xmx2g
     steps:
       - uses: actions/checkout@v4
 
@@ -22,30 +30,44 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Fetch released Earth Lore & Earth Core jars
+      - name: Fetch released Earth Core & Earth Lore jars and verify SHA-256
         run: |
           mkdir -p neoforge-26.1.2/libs
-          curl -fL "https://github.com/xxsxjt/xxsx-mc-earth-lore/releases/download/v0.2.0-neoforge26.1.2/earth-lore-neoforge-26.1.2-0.2.0.jar"             -o neoforge-26.1.2/libs/earth-lore-neoforge-26.1.2-0.2.0.jar
-          curl -fL "https://github.com/xxsxjt/xxsx-mc-earth-core/releases/download/v0.3.0-neoforge26.1.2/earth-core-neoforge-26.1.2-0.3.0.jar"             -o neoforge-26.1.2/libs/earth-core-neoforge-26.1.2-0.3.0.jar
+          curl -fSL "https://github.com/xxsxjt/xxsx-mc-earth-core/releases/download/${EARTH_CORE_TAG}/${EARTH_CORE_JAR}" \
+            -o "neoforge-26.1.2/libs/${EARTH_CORE_JAR}"
+          curl -fSL "https://github.com/xxsxjt/xxsx-mc-earth-lore/releases/download/${EARTH_LORE_TAG}/${EARTH_LORE_JAR}" \
+            -o "neoforge-26.1.2/libs/${EARTH_LORE_JAR}"
+          printf '%s  neoforge-26.1.2/libs/%s\n%s  neoforge-26.1.2/libs/%s\n' \
+            "${EARTH_CORE_SHA256}" "${EARTH_CORE_JAR}" \
+            "${EARTH_LORE_SHA256}" "${EARTH_LORE_JAR}" | sha256sum -c -
 
       - name: Set up Gradle 9.2.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
 
-      - name: Build & Test (NeoForge 26.1.2 / JDK 25)
+      - name: Check, Test & Build (NeoForge 26.1.2 / JDK 25)
         working-directory: neoforge-26.1.2
-        run: gradle build --no-daemon
+        run: gradle check build -PdisableRecompilation=true --no-daemon
+
+      - name: Verify built JAR size & SHA-256
+        run: |
+          JAR_PATH="neoforge-26.1.2/build/libs/earth-geography-neoforge-26.1.2-beta.jar"
+          test -f "${JAR_PATH}"
+          ls -lh "${JAR_PATH}"
+          wc -c "${JAR_PATH}"
+          sha256sum "${JAR_PATH}"
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: earth-geography-neoforge-26.1.2
-          path: neoforge-26.1.2/build/libs/earth-geography-neoforge-26.1.2-*.jar
+          path: neoforge-26.1.2/build/libs/earth-geography-neoforge-26.1.2-beta.jar
 
       - name: Publish GitHub Release on version tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: neoforge-26.1.2/build/libs/earth-geography-neoforge-26.1.2-*.jar
+          prerelease: true
+          files: neoforge-26.1.2/build/libs/earth-geography-neoforge-26.1.2-beta.jar
           generate_release_notes: true
