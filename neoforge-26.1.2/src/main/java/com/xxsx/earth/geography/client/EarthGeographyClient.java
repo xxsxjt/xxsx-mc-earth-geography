@@ -107,7 +107,7 @@ public final class EarthGeographyClient {
             addRenderableWidget(Button.builder(Component.literal("?"), b -> {
                 showGuide = !showGuide;
                 updateGuideButtons();
-            }).bounds(leftPos + imageWidth - 22, topPos + 5, 16, 14).build());
+            }).bounds(leftPos + imageWidth - 22, topPos + 3, 16, 16).build());
 
             int gx = guidePanelX();
             int gy = topPos + 6;

@@ -121,7 +121,7 @@ public final class GeoBlockEntities {
 
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-            return index == 2;
+            return direction == Direction.DOWN && index == 2;
         }
 
         @Override

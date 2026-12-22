@@ -219,7 +219,8 @@ public final class GeoBlocks {
                     long now = sl.getGameTime();
                     long until = sp.getPersistentData().getLongOr("earth_geo_beacon_sonar_cd", 0L);
                     if (now < until) {
-                        sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.earth_geography.sonar_cooldown"));
+                        long remainSec = Math.max(1L, (until - now + 19L) / 20L);
+                        sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.earth_geography.sonar_cooldown", remainSec));
                         return InteractionResult.SUCCESS;
                     }
                     sp.getPersistentData().putLong("earth_geo_beacon_sonar_cd", now + 160L);

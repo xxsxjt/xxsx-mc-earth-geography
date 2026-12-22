@@ -164,4 +164,8 @@ public final class GeoSurveyFeedback {
         }
         return "geo.earth_geography.tier.wood";
     }
+
+    public static String formatSignedDelta(int delta) {
+        return delta > 0 ? "+" + delta : Integer.toString(delta);
+    }
 }

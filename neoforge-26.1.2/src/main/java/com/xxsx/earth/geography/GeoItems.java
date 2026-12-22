@@ -163,7 +163,7 @@ public final class GeoItems {
                             lode.lodeId(),
                             bearing,
                             Math.round(lode.horizontalDistance()),
-                            target.getY() - pos.getY(),
+                            GeoSurveyFeedback.formatSignedDelta(target.getY() - pos.getY()),
                             Component.translatable(tierKey)
                     ).withStyle(ChatFormatting.GOLD));
                 } else {
@@ -180,7 +180,7 @@ public final class GeoItems {
                                 hit.block().getName(),
                                 bearing,
                                 Math.round(hit.distance()),
-                                hit.pos().getY() - pos.getY(),
+                                GeoSurveyFeedback.formatSignedDelta(hit.pos().getY() - pos.getY()),
                                 Component.translatable(tierKey)
                         ).withStyle(ChatFormatting.GOLD));
                     } else {
@@ -769,7 +769,7 @@ public final class GeoItems {
                             report.primaryLodeId(),
                             bearing,
                             report.horizontalDistance(),
-                            report.depthDelta(),
+                            GeoSurveyFeedback.formatSignedDelta(report.depthDelta()),
                             Component.translatable(tierKey)
                     ).withStyle(ChatFormatting.GOLD));
                 } else if (!localOres.isEmpty()) {
@@ -787,7 +787,7 @@ public final class GeoItems {
                             primary.block().getName(),
                             bearing,
                             Math.round(primary.distance()),
-                            primary.pos().getY() - pos.getY(),
+                            GeoSurveyFeedback.formatSignedDelta(primary.pos().getY() - pos.getY()),
                             localOres.size(),
                             Component.translatable(tierKey)
                     ).withStyle(ChatFormatting.GOLD));
@@ -995,7 +995,7 @@ public final class GeoItems {
                         sp.sendOverlayMessage(Component.translatable(
                                 "msg.earth_geography.hammer_rock_hint",
                                 Component.translatable(snap.lithology().translationKey()),
-                                dist, info.center().getY() - pos.getY()
+                                dist, GeoSurveyFeedback.formatSignedDelta(info.center().getY() - pos.getY())
                         ).withStyle(ChatFormatting.AQUA));
                     } else {
                         Optional<GeoSurveyYieldHandler.OreHit> ore = GeoSurveyYieldHandler.findNearestRealOre(sl, pos, 12, 16);
@@ -1006,7 +1006,7 @@ public final class GeoItems {
                             sp.sendOverlayMessage(Component.translatable(
                                     "msg.earth_geography.hammer_rock_hint",
                                     Component.translatable(snap.lithology().translationKey()),
-                                    Math.round(hit.distance()), hit.pos().getY() - pos.getY()
+                                    Math.round(hit.distance()), GeoSurveyFeedback.formatSignedDelta(hit.pos().getY() - pos.getY())
                             ).withStyle(ChatFormatting.AQUA));
                         } else {
                             sl.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5D, pos.getY() + 1.05D, pos.getZ() + 0.5D, 5, 0.2D, 0.1D, 0.2D, 0.02D);
