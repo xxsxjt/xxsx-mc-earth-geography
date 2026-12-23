@@ -44,6 +44,53 @@ public final class GeoItems {
     private GeoItems() {
     }
 
+    /**
+     * Pure helper that executes {@code mutateAction} (such as shrinking a stack or damaging a tool)
+     * and applies cooldown to a pre-captured target snapshot, ensuring consuming the last item or
+     * breaking a tool on its final durability point attaches the cooldown to the original item
+     * rather than {@code Items.AIR}.
+     */
+    static <T> void mutateAndApplyCooldown(
+            T cooldownTarget,
+            boolean targetPresent,
+            Runnable mutateAction,
+            Consumer<T> applyCooldown) {
+        mutateAction.run();
+        if (targetPresent) {
+            applyCooldown.accept(cooldownTarget);
+        }
+    }
+
+    /**
+     * Consumes one item (unless in creative mode) and applies cooldown using a pre-consume copy.
+     */
+    static void consumeOneAndCooldown(ServerPlayer player, ItemStack stack, int cooldownTicks) {
+        ItemStack cooldownItem = stack.copyWithCount(1);
+        mutateAndApplyCooldown(
+                cooldownItem,
+                !cooldownItem.isEmpty(),
+                () -> {
+                    if (!player.isCreative()) {
+                        stack.shrink(1);
+                    }
+                },
+                target -> player.getCooldowns().addCooldown(target, cooldownTicks)
+        );
+    }
+
+    /**
+     * Damages a tool by {@code amount} and applies cooldown using a pre-damage copy.
+     */
+    static void damageAndCooldown(ServerPlayer player, ItemStack tool, EquipmentSlot slot, int amount, int cooldownTicks) {
+        ItemStack cooldownItem = tool.copyWithCount(1);
+        mutateAndApplyCooldown(
+                cooldownItem,
+                !cooldownItem.isEmpty(),
+                () -> tool.hurtAndBreak(amount, player, slot),
+                target -> player.getCooldowns().addCooldown(target, cooldownTicks)
+        );
+    }
+
     public static final class BarometerAltimeterItem extends Item {
         public BarometerAltimeterItem(Properties props) {
             super(props);
@@ -257,8 +304,7 @@ public final class GeoItems {
 
                 ItemStack drill = ctx.getItemInHand();
                 EquipmentSlot slot = ctx.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-                drill.hurtAndBreak(1, sp, slot);
-                sp.getCooldowns().addCooldown(drill, 20);
+                damageAndCooldown(sp, drill, slot, 1, 20);
 
                 sl.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5D, pos.getY() + 1.05D, pos.getZ() + 0.5D, 12, 0.25D, 0.15D, 0.25D, 0.04D);
 
@@ -355,8 +401,7 @@ public final class GeoItems {
 
                 ItemStack auger = ctx.getItemInHand();
                 EquipmentSlot slot = ctx.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-                auger.hurtAndBreak(1, sp, slot);
-                sp.getCooldowns().addCooldown(auger, 15);
+                damageAndCooldown(sp, auger, slot, 1, 15);
 
                 sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5D, pos.getY() + 1.05D, pos.getZ() + 0.5D, 6, 0.25D, 0.15D, 0.25D, 0.02D);
                 sl.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5D, pos.getY() + 1.05D, pos.getZ() + 0.5D, 5, 0.22D, 0.12D, 0.22D, 0.02D);
@@ -446,10 +491,7 @@ public final class GeoItems {
                 GeoSurveyYieldHandler.AgronomyResult res = GeoSurveyYieldHandler.applyHydroAgronomy(
                         sl, ctx.getClickedPos(), d.fertilityPct(), false);
                 if (res.appliedAny()) {
-                    if (!sp.isCreative()) {
-                        stack.shrink(1);
-                    }
-                    sp.getCooldowns().addCooldown(stack, 15);
+                    consumeOneAndCooldown(sp, stack, 15);
                     sl.playSound(null, ctx.getClickedPos(), SoundEvents.BONE_MEAL_USE, SoundSource.PLAYERS, 0.85F, 1.05F);
                     sp.sendOverlayMessage(Component.translatable(
                             "msg.earth_geography.agronomy_applied",
@@ -475,10 +517,7 @@ public final class GeoItems {
                 GeoSurveyYieldHandler.AgronomyResult res = GeoSurveyYieldHandler.applyHydroAgronomy(
                         sl, sp.blockPosition(), d.fertilityPct(), false);
                 if (res.appliedAny()) {
-                    if (!sp.isCreative()) {
-                        stack.shrink(1);
-                    }
-                    sp.getCooldowns().addCooldown(stack, 15);
+                    consumeOneAndCooldown(sp, stack, 15);
                     sl.playSound(null, sp.blockPosition(), SoundEvents.BONE_MEAL_USE, SoundSource.PLAYERS, 0.85F, 1.05F);
                     sp.sendOverlayMessage(Component.translatable(
                             "msg.earth_geography.agronomy_applied",
@@ -734,8 +773,7 @@ public final class GeoItems {
 
                 ItemStack thumper = ctx.getItemInHand();
                 EquipmentSlot slot = ctx.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-                thumper.hurtAndBreak(1, sp, slot);
-                sp.getCooldowns().addCooldown(thumper, 40);
+                damageAndCooldown(sp, thumper, slot, 1, 40);
 
                 // Ground shockwave ring
                 for (int i = 0; i < 12; i++) {
@@ -967,8 +1005,7 @@ public final class GeoItems {
                     if (!sp.getInventory().add(sample)) {
                         sp.drop(sample, false);
                     }
-                    hammer.hurtAndBreak(1, sp, slot);
-                    sp.getCooldowns().addCooldown(hammer, 20);
+                    damageAndCooldown(sp, hammer, slot, 1, 20);
                     sl.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.9F, 1.15F);
                 } else if (GeoSurveyYieldHandler.isRealOreOrDeposit(state)) {
                     String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
@@ -981,8 +1018,7 @@ public final class GeoItems {
                             state.getBlock().getName(),
                             Component.translatable(tierKey)
                     ).withStyle(ChatFormatting.GOLD));
-                    hammer.hurtAndBreak(1, sp, slot);
-                    sp.getCooldowns().addCooldown(hammer, 12);
+                    damageAndCooldown(sp, hammer, slot, 1, 12);
                     sl.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.85F, 1.2F);
                 } else {
                     EarthGeographyApi.EnvironmentSnapshot snap = EarthGeographyApi.sampleEnvironment(sl, pos);
@@ -1016,8 +1052,7 @@ public final class GeoItems {
                             ).withStyle(ChatFormatting.GRAY));
                         }
                     }
-                    hammer.hurtAndBreak(1, sp, slot);
-                    sp.getCooldowns().addCooldown(hammer, 10);
+                    damageAndCooldown(sp, hammer, slot, 1, 10);
                     sl.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.7F, 0.95F);
                 }
             }
@@ -1043,8 +1078,7 @@ public final class GeoItems {
                 GeoSurveyYieldHandler.grantProspectLock(sp, 900, 75);
                 GeoNetworking.sendRadarScan(sp);
                 EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-                stack.hurtAndBreak(1, sp, slot);
-                sp.getCooldowns().addCooldown(stack, 20);
+                damageAndCooldown(sp, stack, slot, 1, 20);
                 sl.sendParticles(ParticleTypes.END_ROD, sp.getX(), sp.getEyeY(), sp.getZ(), 8, 0.35D, 0.15D, 0.35D, 0.02D);
                 sl.playSound(null, sp.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.7F, 1.15F);
             }
